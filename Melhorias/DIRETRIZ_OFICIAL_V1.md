@@ -297,6 +297,10 @@ AUD-05/AUD-06 (evolução, Forçar/Sorte). Um commit por item.
 - *AUD-01:* `dice.gradeRoll` calculava o Desastre com o valor cru da perícia; agora usa o
   alvo da dificuldade (regra do valor exigido). Bloqueia Gastar Sorte/Forçar nesses casos
   (o painel pós-rolagem já excluía `fumble`). Vetores em `test-coc7e-golden.js`. SW v116.
+- *AUD-03:* tokens de texto `--ink-faded`/`--err`/`--fail` (e `--ink-dim` do eldritch) passam a
+  ≥4.5:1 nos 12 temas × 4 fundos; `test-theme-contrast.js` trava o piso. Fora do escopo e ainda
+  abaixo do alvo: `--accent` como UI (3:1) em arkham/cosmic/agencia e `--on-accent` em
+  lovecraft/miskatonic/sepia/obsidian. SW v117.
 - *Próxima etapa:* demais itens aprovados, na ordem acima.
 
 ---

@@ -137,6 +137,7 @@ load('js/tests/test-minimd.js');
 load('js/tests/test-keeper-notes.js');
 load('js/tests/test-coc7e-golden.js');
 load('js/tests/test-xss-views.js');
+load('js/tests/test-theme-contrast.js');
 const elapsed = Date.now() - t0;
 
 // ── Relatório final ───────────────────────────────────────────────────────

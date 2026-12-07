@@ -20,6 +20,11 @@ Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07
   Desastre contra o alvo da dificuldade (Metade/Quinto). Ex.: perícia 60 em teste
   Difícil (alvo 30) com 97 era "falha" e oferecia Gastar Sorte/Forçar; agora é
   Desastre. Teste Regular inalterado. SW `v115→v116`.
+- **AUD-03 (texto apagado nos temas):** `css/theme.css` sobe `--ink-faded` (texto
+  terciário, usado em 86 regras) e `--err`/`--fail` para ≥ 4.5:1 contra os quatro fundos
+  de cada tema — antes 1.4–3.2:1 em 12/12 temas. Valores calculados clareando/escurecendo
+  a cor original (mantém o matiz); `--ink-dim` do eldritch ajustado (4.38→4.6); `arquivo`
+  fixa seu `--fail` escuro. Teste-guarda `js/tests/test-theme-contrast.js`. SW `v116→v117`.
 
 ### Adicionado
 

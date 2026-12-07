@@ -19,7 +19,7 @@
 
   --ink:            #E6E0D5;
   --ink-dim:        #B7B0A4;
-  --ink-faded:      #807767;   /* texto terciário (≥3:1 sobre cards); bordas puras da spec em --line */
+  --ink-faded:      #9b9284;   /* texto terciário — AA ≥4.5:1 sobre todos os fundos (auditoria 2026-12); bordas puras em --line */
   --line:           #3D3831;   /* bordas da spec */
 
   /* === Parchment world (documento de jogo) ===
@@ -54,13 +54,13 @@
   --extreme:        #c87a4f;
   --hard:           #B7B0A4;
   --regular:        #7a8590;
-  --fail:           #8A3B3B;
+  --fail:           #e96c64;
   --fumble:         #3a0a0a;
 
   /* === Validação === */
   --ok:             #4F7A4F;
   --warn:           #C69C4D;
-  --err:            #8A3B3B;
+  --err:            #e96c64;
 
   /* === Sanidade (cor base da barra) === */
   --san-tone:       #6A8F6A;
@@ -1194,7 +1194,7 @@ body[data-theme="miskatonic"] {
   --bg-overlay:       rgba(6, 12, 9, 0.92);
   --ink:              #cce8c8;
   --ink-dim:          #7eaa78;
-  --ink-faded:        #446644;
+  --ink-faded:        #749472;
   --brass:            #4a9040;
   --brass-bright:     #6ab460;
   --brass-glow:       rgba(74, 144, 64, 0.45);
@@ -1202,6 +1202,8 @@ body[data-theme="miskatonic"] {
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(16, 50, 24, 0.18);
   --body-grad-bottom: rgba(30, 70, 40, 0.08);
+  --err: #dd665f;
+  --fail: #dd665f;
 }
 
 /* ── Sépia · Documento histórico · Pergaminho âmbar ── */
@@ -1213,7 +1215,7 @@ body[data-theme="sepia"] {
   --bg-overlay:       rgba(16, 12, 4, 0.92);
   --ink:              #f0e0b8;
   --ink-dim:          #c0a060;
-  --ink-faded:        #88663a;
+  --ink-faded:        #a6895f;
   --brass:            #c08030;
   --brass-bright:     #e0a040;
   --brass-glow:       rgba(192, 128, 48, 0.45);
@@ -1221,6 +1223,8 @@ body[data-theme="sepia"] {
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(80, 44, 8, 0.20);
   --body-grad-bottom: rgba(120, 70, 16, 0.10);
+  --err: #e16861;
+  --fail: #e16861;
 }
 
 /* ── Obsidian · Delta Green · Aço frio moderno ── */
@@ -1232,7 +1236,7 @@ body[data-theme="obsidian"] {
   --bg-overlay:       rgba(7, 10, 13, 0.92);
   --ink:              #c0d4e8;
   --ink-dim:          #7090aa;
-  --ink-faded:        #3c5870;
+  --ink-faded:        #768fa5;
   --brass:            #4888c8;
   --brass-bright:     #60aaee;
   --brass-glow:       rgba(72, 136, 200, 0.45);
@@ -1240,6 +1244,8 @@ body[data-theme="obsidian"] {
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(18, 36, 70, 0.20);
   --body-grad-bottom: rgba(10, 30, 60, 0.10);
+  --err: #df6860;
+  --fail: #df6860;
 }
 
 /* ── Eldritch · Horror Cósmico · Vazio Púrpura ── */
@@ -1250,8 +1256,8 @@ body[data-theme="eldritch"] {
   --bg-card-hi:       #1c1432;
   --bg-overlay:       rgba(6, 4, 15, 0.92);
   --ink:              #d4c8f0;
-  --ink-dim:          #8870cc;
-  --ink-faded:        #4a3898;
+  --ink-dim:          #8c74ce;
+  --ink-faded:        #8879c0;
   --brass:            #7848c8;
   --brass-bright:     #9e70ee;
   --brass-glow:       rgba(120, 72, 200, 0.45);
@@ -1259,6 +1265,8 @@ body[data-theme="eldritch"] {
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(50, 16, 80, 0.22);
   --body-grad-bottom: rgba(20, 8, 60, 0.12);
+  --err: #d0605a;
+  --fail: #d0605a;
 }
 
 /* ── Clássico · O dourado original do AIMalexi (pré-Estrutura) ──
@@ -1272,7 +1280,7 @@ body[data-theme="classico"] {
   --bg-overlay:       rgba(10, 8, 7, 0.92);
   --ink:              #e8dcc4;
   --ink-dim:          #a89580;
-  --ink-faded:        #6b5d4a;
+  --ink-faded:        #938671;
   --line:             #3a342a;
   --brass:            #b8924f;
   --brass-bright:     #d4a960;
@@ -1282,10 +1290,10 @@ body[data-theme="classico"] {
   --candle-bright:    #E3B65A;
   --crit:             #d4a960;
   --hard:             #a89580;
-  --fail:             #6b3232;
+  --fail:             #d7655e;
   --ok:               #5a8a5a;
   --warn:             #c8924f;
-  --err:              #8b1a1a;
+  --err:              #df5e56;
   --accent:           var(--brass);
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(74, 28, 28, 0.15);
@@ -1301,7 +1309,7 @@ body[data-theme="lovecraft"] {
   --bg-overlay:       rgba(28, 26, 23, 0.92);
   --ink:              #E8E1D4;
   --ink-dim:          #B8B0A4;
-  --ink-faded:        #4d463c;
+  --ink-faded:        #9f988d;
   --brass:            #8B6F47;
   --brass-bright:     #b09467;
   --brass-glow:       rgba(139, 111, 71, 0.45);
@@ -1312,6 +1320,8 @@ body[data-theme="lovecraft"] {
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(85, 107, 47, 0.10);
   --body-grad-bottom: rgba(139, 111, 71, 0.08);
+  --err: #f37269;
+  --fail: #f37269;
 }
 
 /* ── Cosmic · Horror Cósmico · Verde eldritch + turquesa sombrio ── */
@@ -1323,7 +1333,7 @@ body[data-theme="cosmic"] {
   --bg-overlay:       rgba(17, 19, 21, 0.92);
   --ink:              #E6E6E6;
   --ink-dim:          #9FA8A3;
-  --ink-faded:        #3a4540;
+  --ink-faded:        #8b918e;
   --brass:            #3F6B5A;
   --brass-bright:     #5D8B84;
   --brass-glow:       rgba(63, 107, 90, 0.45);
@@ -1335,6 +1345,8 @@ body[data-theme="cosmic"] {
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(63, 107, 90, 0.14);
   --body-grad-bottom: rgba(93, 139, 132, 0.08);
+  --err: #e46a62;
+  --fail: #e46a62;
 }
 
 /* ── Arquivo · Documento Investigativo · TEMA CLARO ──
@@ -1348,7 +1360,7 @@ body[data-theme="arquivo"] {
   --bg-overlay:       rgba(244, 239, 216, 0.94);
   --ink:              #2A2522;
   --ink-dim:          #5C5044;
-  --ink-faded:        #80735a;
+  --ink-faded:        #645948;
   --spend-ink:        #7A2E2E;
   --brass:            #5C4033;
   --brass-bright:     #7A5642;
@@ -1371,6 +1383,7 @@ body[data-theme="arquivo"] {
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(92, 64, 51, 0.06);
   --body-grad-bottom: rgba(122, 46, 46, 0.04);
+  --fail: #8a3b3b;  /* fixa o vermelho escuro (tema claro); não herda o do :root */
 }
 
 /* ── Noir · Filme policial · Preto e branco ──
@@ -1383,7 +1396,7 @@ body[data-theme="noir"] {
   --bg-overlay:       rgba(13, 13, 13, 0.92);
   --ink:              #e8e8e8;
   --ink-dim:          #a8a8a8;
-  --ink-faded:        #555555;
+  --ink-faded:        #8b8b8b;
   --line:             #383838;
   --brass:            #9a9a9a;
   --brass-bright:     #c4c4c4;
@@ -1395,10 +1408,10 @@ body[data-theme="noir"] {
   --extreme:          #b8b8b8;
   --hard:             #a8a8a8;
   --regular:          #888888;
-  --fail:             #6e3a3a;
+  --fail:             #db6961;
   --ok:               #8a8a8a;
   --warn:             #b8b8b8;
-  --err:              #8A3B3B;
+  --err:              #de6760;
   --san-tone:         #9a9a9a;
   --title-ink:        #d8d8d8;
   --num-ink:          #f0f0f0;
@@ -1419,7 +1432,7 @@ body[data-theme="hospital"] {
   --bg-overlay:       rgba(242, 245, 241, 0.94);
   --ink:              #25302A;
   --ink-dim:          #4E5F55;
-  --ink-faded:        #7E8F84;
+  --ink-faded:        #55635b;
   --line:             #BECABF;
   --brass:            #3F6E58;
   --brass-bright:     #54866E;
@@ -1455,7 +1468,7 @@ body[data-theme="agencia"] {
   --bg-overlay:       rgba(16, 20, 24, 0.92);
   --ink:              #D6DCE2;
   --ink-dim:          #94A0AC;
-  --ink-faded:        #4E5A66;
+  --ink-faded:        #8a939d;
   --line:             #303A44;
   --brass:            #4A6B8A;
   --brass-bright:     #6E92B2;
@@ -1469,6 +1482,8 @@ body[data-theme="agencia"] {
   --accent-glow:      var(--brass-glow);
   --body-grad-top:    rgba(40, 60, 84, 0.18);
   --body-grad-bottom: rgba(20, 34, 48, 0.10);
+  --err: #e86c64;
+  --fail: #e86c64;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
