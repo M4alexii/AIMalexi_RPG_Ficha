@@ -41,6 +41,13 @@ window.CoC.campaign = window.CoC.campaign || {};
       'keeper.inv.statusInsane': 'Em surto',
       'keeper.inv.statusUnconscious': 'Inconsciente',
       'keeper.inv.statusDead': 'Morto',
+      'keeper.inv.statusEmpty': 'Ficha vazia',
+      'keeper.inv.actHeal': 'Cura',
+      'keeper.inv.actSanUp': 'Recuperar SAN',
+      'keeper.adj.custom': 'Valor ou dado (ex.: 3, 1D6, 1D10+1)',
+      'keeper.adj.apply': 'Aplicar',
+      'keeper.adj.invalid': 'Valor inválido. Use um número ou dado, ex.: 1D6.',
+      'keeper.adj.zero': 'O dado deu 0: nada a aplicar.',
       'keeper.inv.seal': '☠ Morto',
       'keeper.inv.online': 'online',
       'keeper.inv.offline': 'offline',
@@ -75,6 +82,13 @@ window.CoC.campaign = window.CoC.campaign || {};
       'keeper.inv.statusInsane': 'Insane',
       'keeper.inv.statusUnconscious': 'Unconscious',
       'keeper.inv.statusDead': 'Dead',
+      'keeper.inv.statusEmpty': 'Empty sheet',
+      'keeper.inv.actHeal': 'Heal',
+      'keeper.inv.actSanUp': 'Recover SAN',
+      'keeper.adj.custom': 'Value or dice (e.g. 3, 1D6, 1D10+1)',
+      'keeper.adj.apply': 'Apply',
+      'keeper.adj.invalid': 'Invalid value. Use a number or dice, e.g. 1D6.',
+      'keeper.adj.zero': 'The roll was 0: nothing to apply.',
       'keeper.inv.seal': '☠ Dead',
       'keeper.inv.online': 'online',
       'keeper.inv.offline': 'offline',
@@ -479,6 +493,7 @@ window.CoC.campaign = window.CoC.campaign || {};
   // Status derivado dos valores reais (prioridade conforme o protótipo).
   function _statusOf(inv) {
     var s = inv.status || {};
+    if (!(Number(s.hpMax) > 0)) return { k: 'vazia', label: _t('keeper.inv.statusEmpty'), color: 'var(--ink-faded)' };
     var hp = Number(s.hp) || 0, hpMax = Number(s.hpMax) || 1;
     var san = Number(s.san) || 0, sanMax = Number(s.sanMax) || 1;
     var conds = (Array.isArray(s.conditions) ? s.conditions : []).map(function (c) { return String(c).toLowerCase(); });
@@ -595,7 +610,7 @@ window.CoC.campaign = window.CoC.campaign || {};
         var inv = (_cs.getState().investigators || {})[peerId];
         if (inv) _openFichaModal(inv);
       } else if (action === 'dano' || action === 'san') {
-        _localAdjust(peerId, action);
+        _openAdjust(act, peerId, action);
       } else if (action === 'encontro') {
         var invEnc = (_cs.getState().investigators || {})[peerId];
         var kApi = window.CoC && window.CoC.keeper;
@@ -606,39 +621,136 @@ window.CoC.campaign = window.CoC.campaign || {};
     });
   }
 
-  function _localAdjust(peerId, kind) {
+  // ── Ajuste de vitais (Fase B): o Guardião escolhe o valor ─────────────────
+  // 1 toque num chip aplica; campo aceita número ou dado (1D6+1). Alterna
+  // Dano↔Cura e Perda↔Recuperar SAN. Lógica pura em vitals-adjust.js.
+  var _adjPop = null;
+
+  function _closeAdjust() {
+    if (!_adjPop) return;
+    var back = _adjPop.opener;
+    _adjPop.el.remove();
+    document.removeEventListener('keydown', _adjPop.onKey, true);
+    document.removeEventListener('pointerdown', _adjPop.onOut, true);
+    _adjPop = null;
+    if (back && document.body.contains(back)) back.focus();
+  }
+
+  function _openAdjust(opener, peerId, base) {
+    var VA = window.CoC.campaign.vitalsAdjust;
+    if (!VA) { _localAdjust(peerId, base, 1); return; }
+    _closeAdjust();
     var inv = (_cs.getState().investigators || {})[peerId];
     if (!inv) return;
-    var s = Object.assign({}, inv.status || {});
-    if ((Number(s.hp) || 0) <= 0) return;   // morto não recebe ajuste
-    var dice = window.CoC && window.CoC.dice;
-    var amt = (dice && dice.rollDie) ? dice.rollDie(kind === 'dano' ? 6 : 8) : 1;
-    if (kind === 'dano') s.hp  = Math.max(0, (Number(s.hp)  || 0) - amt);
-    else                 s.san = Math.max(0, (Number(s.san) || 0) - amt);
-    _cs.upsertInvestigator(peerId, { status: s });   // re-render síncrono via subscribe
-    _floatNumber(peerId, kind, '-' + amt);
+    var isSan = base === 'san';
+    var kind = base;   // 'dano' | 'san' (perda) — alterna para 'cura' | 'san+'
+    var pop = document.createElement('div');
+    pop.className = 'inv-adj';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', (isSan ? _t('keeper.inv.actSan') : _t('keeper.inv.actDamage')) + ' · ' + (inv.characterName || ''));
+
+    var modes = document.createElement('div');
+    modes.className = 'inv-adj-modes';
+    var bMinus = document.createElement('button'), bPlus = document.createElement('button');
+    bMinus.type = bPlus.type = 'button';
+    bMinus.textContent = isSan ? '🧠 ' + _t('keeper.inv.actSan') : '🩸 ' + _t('keeper.inv.actDamage');
+    bPlus.textContent  = isSan ? '✨ ' + _t('keeper.inv.actSanUp') : '✚ ' + _t('keeper.inv.actHeal');
+    function setMode(k) {
+      kind = k;
+      var plus = (k === 'cura' || k === 'san+');
+      bMinus.setAttribute('aria-pressed', String(!plus));
+      bPlus.setAttribute('aria-pressed', String(plus));
+      pop.classList.toggle('is-plus', plus);
+    }
+    bMinus.onclick = function () { setMode(isSan ? 'san' : 'dano'); };
+    bPlus.onclick  = function () { setMode(isSan ? 'san+' : 'cura'); };
+    modes.appendChild(bMinus); modes.appendChild(bPlus);
+    pop.appendChild(modes);
+
+    var chips = document.createElement('div');
+    chips.className = 'inv-adj-chips';
+    var values = isSan ? ['1', '2', '3', '4', '5', '1D3', '1D6', '1D10'] : ['1', '2', '3', '4', '5', '6', '1D3', '1D6'];
+    values.forEach(function (v) {
+      var c = document.createElement('button');
+      c.type = 'button'; c.textContent = v;
+      c.onclick = function () { commit(v); };
+      chips.appendChild(c);
+    });
+    pop.appendChild(chips);
+
+    var form = document.createElement('form');
+    form.className = 'inv-adj-form';
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.maxLength = 12; inp.autocomplete = 'off';
+    inp.placeholder = _t('keeper.adj.custom'); inp.setAttribute('aria-label', _t('keeper.adj.custom'));
+    var ok = document.createElement('button');
+    ok.type = 'submit'; ok.textContent = _t('keeper.adj.apply');
+    var msg = document.createElement('p');
+    msg.className = 'inv-adj-msg'; msg.setAttribute('role', 'status');
+    form.appendChild(inp); form.appendChild(ok);
+    form.onsubmit = function (e) { e.preventDefault(); commit(inp.value); };
+    pop.appendChild(form);
+    pop.appendChild(msg);
+
+    function commit(text) {
+      var dice = window.CoC && window.CoC.dice;
+      var r = VA.resolveAmount(text, dice && dice.rollNotation);
+      if (!r) { msg.textContent = _t('keeper.adj.invalid'); inp.focus(); return; }
+      if (!(r.amount > 0)) { msg.textContent = _t('keeper.adj.zero'); return; }
+      _closeAdjust();
+      _localAdjust(peerId, kind, r.amount, r.rolled ? r.expr : null);
+    }
+
+    setMode(kind);
+    var card = opener.closest('.inv-card') || opener.parentNode;
+    card.appendChild(pop);
+    _adjPop = {
+      el: pop, opener: opener,
+      onKey: function (e) { if (e.key === 'Escape') { e.stopPropagation(); _closeAdjust(); } },
+      onOut: function (e) { if (!pop.contains(e.target) && e.target !== opener) _closeAdjust(); },
+    };
+    document.addEventListener('keydown', _adjPop.onKey, true);
+    document.addEventListener('pointerdown', _adjPop.onOut, true);
+    var first = chips.querySelector('button');
+    if (first) first.focus();
+  }
+
+  function _localAdjust(peerId, kind, amt, expr) {
+    var VA = window.CoC.campaign.vitalsAdjust;
+    var inv = (_cs.getState().investigators || {})[peerId];
+    if (!inv || !(amt > 0)) return;
+    var s0 = inv.status || {};
+    if (VA ? !VA.canAdjust(s0, kind) : (Number(s0.hp) || 0) <= 0) return;
+    var s = VA ? VA.applyToStatus(s0, kind, amt) : s0;
+    _cs.upsertInvestigator(peerId, { status: s });   // prévia otimista; a ficha corrige via INVESTIGATOR_STATUS
+    var plus = (kind === 'cura' || kind === 'san+');
+    _floatNumber(peerId, kind === 'dano' || kind === 'cura' ? 'dano' : 'san', (plus ? '+' : '-') + amt, plus);
 
     // Propaga ao investigador via canal de campanha (KEEPER_VITALS_ADJUST).
     if (_tp && _cs.getState().connected) {
+      var payload = { targetPeerId: peerId, kind: kind, amount: amt };
+      if (expr) payload.expr = expr;
       var adjEvt = _ontology
-        ? _ontology.make('KEEPER_VITALS_ADJUST', { targetPeerId: peerId, kind: kind, amount: amt })
-        : { type: 'KEEPER_VITALS_ADJUST', targetPeerId: peerId, kind: kind, amount: amt };
+        ? _ontology.make('KEEPER_VITALS_ADJUST', payload)
+        : Object.assign({ type: 'KEEPER_VITALS_ADJUST' }, payload);
       _tp.broadcast(adjEvt);
     }
 
+    // A timeline registra o ajuste pelo rastro que a ficha devolve (EXECUTION_TRACE).
+
     // Mantém o tracker de encontro sincronizado se o investigador estiver nele.
-    if (kind === 'dano') {
+    if (kind === 'dano' || kind === 'cura') {
       var kApi = window.CoC && window.CoC.keeper;
       if (kApi && kApi.syncInvestigatorHP) kApi.syncInvestigatorHP(peerId, s.hp, s.hpMax);
     }
   }
 
-  function _floatNumber(peerId, kind, txt) {
+  function _floatNumber(peerId, kind, txt, plus) {
     var fl = document.getElementById('float-' + peerId);
     if (!fl) return;
     var card = fl.closest('.inv-card');
     fl.textContent = txt;
-    fl.className = 'inv-float ' + (kind === 'dano' ? 'dmg' : 'san');
+    fl.className = 'inv-float ' + (kind === 'dano' ? 'dmg' : 'san') + (plus ? ' plus' : '');
     void fl.offsetWidth;            // reinicia a animação
     fl.classList.add('go');
     if (card) {
@@ -706,7 +818,8 @@ window.CoC.campaign = window.CoC.campaign || {};
       var s    = inv.status || {};
       var pid  = inv.peerId || '';
       var st   = _statusOf(inv);
-      var dead = (Number(s.hp) || 0) <= 0;
+      var empty = !(Number(s.hpMax) > 0);
+      var dead = !empty && (Number(s.hp) || 0) <= 0;
       var sanMax = Number(s.sanMax) || 1;
       var sanWarn = !dead && (Number(s.san) || 0) / sanMax <= 0.35;
 
@@ -771,8 +884,8 @@ window.CoC.campaign = window.CoC.campaign || {};
             : '') +
           '<div class="inv-acts">' +
             '<button type="button" class="inv-act ficha" data-inv-action="ficha" data-peer="' + _esc(pid) + '">⛶ ' + _esc(_t('keeper.inv.actOpen')) + '</button>' +
-            '<button type="button" class="inv-act dano" data-inv-action="dano" data-peer="' + _esc(pid) + '"' + (dead ? ' disabled' : '') + '>🩸 ' + _esc(_t('keeper.inv.actDamage')) + '</button>' +
-            '<button type="button" class="inv-act san" data-inv-action="san" data-peer="' + _esc(pid) + '"' + (dead ? ' disabled' : '') + '>🧠 ' + _esc(_t('keeper.inv.actSan')) + '</button>' +
+            '<button type="button" class="inv-act dano" data-inv-action="dano" data-peer="' + _esc(pid) + '" aria-haspopup="dialog"' + (dead || empty ? ' disabled' : '') + '>🩸 ' + _esc(_t('keeper.inv.actDamage')) + '</button>' +
+            '<button type="button" class="inv-act san" data-inv-action="san" data-peer="' + _esc(pid) + '" aria-haspopup="dialog"' + (dead || empty ? ' disabled' : '') + '>🧠 ' + _esc(_t('keeper.inv.actSan')) + '</button>' +
             '<button type="button" class="inv-act enc" data-inv-action="encontro" data-peer="' + _esc(pid) + '">⚔ ' + _esc(_t('keeper.inv.actEncounter')) + '</button>' +
             '<button type="button" class="inv-note-btn" data-inv-note="' + _esc(inv.characterName || '') + '" title="' + _esc(_t('keeper.inv.noteTitle')) + '">📝</button>' +
           '</div>' +

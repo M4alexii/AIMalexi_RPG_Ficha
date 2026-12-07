@@ -248,9 +248,22 @@ window.CoC.campaign = window.CoC.campaign || {};
   // ── Selector ──────────────────────────────────────────────────────────────
   // Se useSupabase: true, este transport substitui o BroadcastChannel.
   // Carregado após transport.js — a última atribuição vence.
+  // Fallback (Fase A, 2026-12-07): se o SDK não carregou (offline, CDN fora,
+  // bloqueador), NÃO troca o transport — fica o BroadcastChannel e a campanha
+  // segue funcionando entre abas do mesmo aparelho. Antes, a troca acontecia
+  // mesmo sem SDK e init() virava no-op: a campanha morria em silêncio.
+  function sdkReady() {
+    return !!(window.supabase && typeof window.supabase.createClient === 'function');
+  }
+  window.CoC.campaign.transportMode = 'local';
   if (window.CoC.config && window.CoC.config.useSupabase) {
-    window.CoC.campaign.transport = window.CoC.campaign.supabaseTransport;
-    console.info('[supabase-transport] ativo — modo remoto (Supabase Realtime)');
+    if (sdkReady()) {
+      window.CoC.campaign.transport = window.CoC.campaign.supabaseTransport;
+      window.CoC.campaign.transportMode = 'remote';
+      console.info('[supabase-transport] ativo — modo remoto (Supabase Realtime)');
+    } else {
+      console.warn('[supabase-transport] SDK indisponível — usando modo local (mesmo aparelho)');
+    }
   }
 
 })();

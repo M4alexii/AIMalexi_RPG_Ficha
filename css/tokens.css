@@ -4,7 +4,7 @@
 
    theme.css já traz a maior parte da camada de tokens (superfícies semânticas,
    grid de espaçamento --space-*, --content-max, font-size fluido no body, escala
-   --text-*/--fs-nav). Este arquivo COMPLEMENTA com o que faltava e NÃO duplica:
+   --text-* e --fs-nav). Este arquivo COMPLEMENTA com o que faltava e NÃO duplica:
 
    1) Eixos de cor de vitais (PV/Sanidade/Magia) — semânticos e FIXOS (independem
       do tema, assim como --blood/--mist já são). Usados pelo painel de
@@ -42,7 +42,7 @@
   --dead:     #52523f;
 
   /* === Escala tipográfica fluida nomeada ===
-     Complementa --text-*/--fs-nav já existentes. clamp() resolve telas grandes. */
+     Complementa --text-* e --fs-nav já existentes. clamp() resolve telas grandes. */
   --fs-h1:    clamp(1.6rem, 1.2rem + 1.6vw, 2.15rem);
   --fs-h2:    clamp(1.3rem, 1.05rem + 1.0vw, 1.7rem);
   --fs-h3:    clamp(1.08rem, 0.95rem + 0.5vw, 1.28rem);

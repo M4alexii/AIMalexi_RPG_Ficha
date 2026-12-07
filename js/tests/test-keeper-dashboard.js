@@ -42,4 +42,9 @@
   var k2 = K({ x: { online: true } });
   assertEq(k2.total, 1, "sem status: conta no total");
   assertEq(k2.dead,  0, "sem status: hp ausente não é morte");
+
+  // Fase B: ficha recém-aberta (PV máx. 0) não aparece como morta nem louca
+  var k3 = K({ v: { online: true, status: { hp: 0, hpMax: 0, san: 0, sanMax: 99 } } });
+  assertEq(k3.dead,   0, "ficha vazia: não é morte");
+  assertEq(k3.insane, 0, "ficha vazia: não é loucura");
 })();

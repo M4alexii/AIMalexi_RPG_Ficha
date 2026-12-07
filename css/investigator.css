@@ -1595,7 +1595,7 @@ body[data-difficulty="extreme"] .skill-frac-sep {
 .ed-tag { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--ink-faded); }
 
 /* 6B: o resumo vital é a região de maior peso da ficha — tiles maiores, eixo de
-   cor canônico (tokens.css --hp-*/--san-*/--mp-axis) e barra temática por faixa. */
+   cor canônico (tokens.css: --hp-*, --san-*, --mp-axis) e barra temática por faixa. */
 .ed-vitals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-bottom: 0.9rem; }
 .ed-vital {
   background: var(--bg-card-hi); border: 1px solid var(--border-2);

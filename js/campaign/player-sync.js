@@ -344,12 +344,27 @@ window.CoC.campaign = window.CoC.campaign || {};
       var executor = window.CoC && window.CoC.core && window.CoC.core.executor;
       var actions  = window.CoC && window.CoC.actions;
       if (!executor || !actions) return;
-      var amt = Number(event.amount) || 0;
+      var amt = Math.min(200, Math.floor(Number(event.amount) || 0));
       if (amt <= 0) return;
+      var reason = 'Guardião' + (event.expr ? ' (' + String(event.expr).slice(0, 16) + ')' : '');
       if (event.kind === 'dano') {
         executor.execute(actions.applyDamage(amt, 'keeper'));
       } else if (event.kind === 'san') {
-        executor.execute(actions.loseSanity(amt, 'keeper'));
+        executor.execute(actions.loseSanity(amt, reason));
+      } else if (event.kind === 'cura') {
+        executor.execute(actions.healDamage(amt));
+      } else if (event.kind === 'san+') {
+        executor.execute(actions.recoverSanity(amt, reason));
+      } else {
+        return;
+      }
+      // Impacto visível na ficha (Fase B): diz QUEM aplicou e QUANTO.
+      var VA = window.CoC.campaign && window.CoC.campaign.vitalsAdjust;
+      var uiT = window.CoC && window.CoC.ui;
+      if (VA && uiT && uiT.toast) {
+        var plus = event.kind === 'cura' || event.kind === 'san+';
+        uiT.toast('🛡 Guardião: ' + VA.describe(event.kind, amt, 'você') + (event.expr ? ' (' + event.expr + ')' : ''),
+          { type: plus ? 'success' : 'error', duration: 4500 });
       }
     }
   }

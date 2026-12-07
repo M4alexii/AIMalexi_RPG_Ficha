@@ -5,6 +5,38 @@ Histórico resumido de mudanças relevantes do AIMalexi RPG Ficha.
 Para detalhes históricos de arquitetura e fases antigas, consulte também
 `Melhorias/DIRETRIZ_OFICIAL_V1.md`.
 
+## 2026-12-07 - Ficha online (Fase A: sessão online)
+
+Reescopo aprovado pelo proprietário: ficha online + painel do Guardião com
+tudo de todos; Roll20 (ou similar) só como mapa. Sem mapa/tokens/VTT.
+
+### Corrigido
+
+- **Campanha morria sem o SDK do Supabase:** `js/campaign/supabase-transport.js`
+  trocava o transport mesmo quando o SDK não carregava (offline, CDN fora,
+  bloqueador) e `init()` virava no-op. Agora só troca com SDK presente; senão
+  mantém o BroadcastChannel (mesmo aparelho) e expõe
+  `CoC.campaign.transportMode` (`local` | `remote`). Teste:
+  `js/tests/test-transport-fallback.js`. SW `v120`.
+- **Cores das barras de PV/SAN/PM sumidas desde jun/2026:** um `*/` dentro de
+  comentários (`--text-*/--fs-nav`, `--hp-*/--san-*`) fechava o comentário
+  cedo em `css/tokens.css`, `css/keeper.css` e `css/investigator.css`. O
+  navegador descartava o `:root` dos eixos de vitais (barras transparentes no
+  painel do Guardião) e as grades `.inv-kpis` / `.ed-vitals` (KPIs empilhados).
+  Teste: `js/tests/test-css-integrity.js` varre todas as folhas.
+
+### Fase B — impacto de dano/SAN entre Guardião e ficha
+
+- **Guardião escolhe o valor:** os botões "Dano" e "Perda SAN" do painel
+  rolavam 1D6/1D8 sozinhos. Agora abrem um seletor (chips 1–6, 1D3, 1D6, 1D10
+  ou campo livre com número/dado) e alternam para **Cura** e **Recuperar SAN**.
+  Lógica pura em `js/campaign/vitals-adjust.js` (teste `test-vitals-adjust.js`).
+- `KEEPER_VITALS_ADJUST` ganha os tipos `cura` e `san+` e o campo opcional
+  `expr`; fichas antigas ignoram os tipos novos. A ficha mostra um aviso
+  "Guardião: você perdeu 3 PV (1D6)" e registra o motivo no histórico de SAN.
+- Ficha recém-aberta (PV máx. 0) aparecia como **Morto** e contava como morta
+  nos KPIs; agora aparece como "Ficha vazia" e não recebe ajustes.
+
 ## 2026-12-07 - Auditoria de reativação (Fases 3–4)
 
 Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07

@@ -1262,7 +1262,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    PAINEL DE COMANDO DA MESA — roster de investigadores (porte do protótipo)
    Superfícies/texto/acento mapeados aos tokens de tema (13 presets + custom).
-   Eixos de vitais (--hp-*/--san-*/--mp-axis/--myth*) são fixos (semânticos).
+   Eixos de vitais (--hp-*, --san-*, --mp-axis, --myth*) são fixos (semânticos).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* — KPIs reativos — */
@@ -1589,6 +1589,37 @@
 }
 .inv-card.flash-dmg { box-shadow: 0 0 0 1px var(--hp-crit), var(--shadow-2); }
 .inv-card.flash-san { box-shadow: 0 0 0 1px var(--san-crit), 0 0 30px -8px var(--myth-glow), var(--shadow-2); }
+.inv-float.plus.dmg { color: var(--hp-full); }
+.inv-float.plus.san { color: var(--san-full); }
+
+/* — Ajuste de vitais pelo Guardião (Fase B): chips de valor + Dano↔Cura — */
+.inv-adj {
+  position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.6rem; z-index: 9;
+  background: var(--bg-deep); border: 1px solid var(--hp-crit);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-2);
+  padding: 0.6rem; display: flex; flex-direction: column; gap: 0.5rem;
+}
+.inv-adj.is-plus { border-color: var(--hp-full); }
+.inv-adj-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.inv-adj-modes button, .inv-adj-chips button, .inv-adj-form button {
+  font-family: var(--font-typewriter); font-size: 0.72rem; letter-spacing: 0.04em;
+  min-height: 40px; padding: 0.35rem 0.5rem; cursor: pointer;
+  border-radius: var(--radius-lg); border: 1px solid var(--line);
+  background: var(--bg-card); color: var(--ink);
+}
+.inv-adj-modes button[aria-pressed="true"] { border-color: var(--brass); color: var(--brass-bright); background: var(--bg-card-hi); }
+.inv-adj-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+.inv-adj-chips button { font-size: 0.9rem; font-weight: 600; }
+.inv-adj-chips button:hover { border-color: var(--hp-crit); color: var(--hp-crit); }
+.inv-adj.is-plus .inv-adj-chips button:hover { border-color: var(--hp-full); color: var(--hp-full); }
+.inv-adj-form { display: flex; gap: 0.35rem; }
+.inv-adj-form input {
+  flex: 1; min-width: 0; min-height: 40px; padding: 0 0.5rem; font-size: 16px;
+  background: var(--bg-card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-lg);
+}
+.inv-adj-form input:focus, .inv-adj button:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 1px; }
+.inv-adj-msg { margin: 0; min-height: 1em; font-size: 0.78rem; color: var(--err, var(--hp-crit)); }
+.inv-adj-msg:empty { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .inv-card, .inv-fill, .inv-float, .inv-warn { transition: none !important; animation: none !important; }
