@@ -113,6 +113,7 @@ const PRECACHE_URLS = [
   "./css/compendium.css",
   "./js/compendium/compendium.js",
   "./js/campaign/campaign-ontology.js",
+  "./js/campaign/vitals-adjust.js",
   "./js/campaign/pin-system.js",
   "./js/campaign/transport.js",
   "./js/campaign/campaign-store.js",

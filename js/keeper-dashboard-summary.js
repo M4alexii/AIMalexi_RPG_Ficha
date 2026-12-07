@@ -21,13 +21,17 @@ window.CoC = window.CoC || {};
     var list = Object.keys(investigators || {}).map(function (k) { return investigators[k]; });
     var total = list.length;
 
+    // Ficha ainda sem atributos (PV máx. 0) não é morta nem louca: está vazia.
+    function isEmpty(s) { return s.hpMax != null && !(num(s.hpMax) > 0); }
     function isInsane(i) {
       var s = (i && i.status) || {};
+      if (isEmpty(s)) return false;
       // Enlouquecido: flag explícita OU SAN zerada
       return !!(s.tempInsane || s.indefInsane || s.incurablyInsane) || num(s.san) === 0;
     }
     function isDead(i) {
       var s = (i && i.status) || {};
+      if (isEmpty(s)) return false;
       return !!s.dead || (s.hp != null && num(s.hp) <= 0);
     }
     function isAlive(i) {

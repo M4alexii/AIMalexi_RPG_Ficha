@@ -25,6 +25,18 @@ tudo de todos; Roll20 (ou similar) só como mapa. Sem mapa/tokens/VTT.
   painel do Guardião) e as grades `.inv-kpis` / `.ed-vitals` (KPIs empilhados).
   Teste: `js/tests/test-css-integrity.js` varre todas as folhas.
 
+### Fase B — impacto de dano/SAN entre Guardião e ficha
+
+- **Guardião escolhe o valor:** os botões "Dano" e "Perda SAN" do painel
+  rolavam 1D6/1D8 sozinhos. Agora abrem um seletor (chips 1–6, 1D3, 1D6, 1D10
+  ou campo livre com número/dado) e alternam para **Cura** e **Recuperar SAN**.
+  Lógica pura em `js/campaign/vitals-adjust.js` (teste `test-vitals-adjust.js`).
+- `KEEPER_VITALS_ADJUST` ganha os tipos `cura` e `san+` e o campo opcional
+  `expr`; fichas antigas ignoram os tipos novos. A ficha mostra um aviso
+  "Guardião: você perdeu 3 PV (1D6)" e registra o motivo no histórico de SAN.
+- Ficha recém-aberta (PV máx. 0) aparecia como **Morto** e contava como morta
+  nos KPIs; agora aparece como "Ficha vazia" e não recebe ajustes.
+
 ## 2026-12-07 - Auditoria de reativação (Fases 3–4)
 
 Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07
