@@ -233,8 +233,25 @@ window.CoC.views = window.CoC.views || {};
     row.appendChild(dismiss);
     panel.appendChild(row);
 
+    // Onde mostrar: no Log quando ele está à vista; senão (celular, ou outra aba
+    // ativa no desktop) junto ao aviso de resultado, para Sorte/Forçar nunca
+    // ficarem escondidos. Um único #post-roll-actions — luck.js e pushRoll o removem.
     const log = $("#roll-log");
-    if (log) log.insertBefore(panel, log.firstChild.nextSibling || null);
+    if (log && log.offsetParent !== null) {
+      log.insertBefore(panel, log.firstChild.nextSibling || null);
+      return;
+    }
+    const host = document.querySelector(".toast-container");
+    if (!host) { if (log) log.insertBefore(panel, log.firstChild.nextSibling || null); return; }
+    panel.classList.add("post-roll-floating");
+    Object.assign(panel.style, {
+      pointerEvents: "auto", maxWidth: "420px", minWidth: "260px",
+      boxShadow: "0 4px 18px rgba(0,0,0,0.6)", border: "1px solid var(--brass)",
+      borderLeft: "3px solid var(--brass)", marginTop: "0"
+    });
+    host.appendChild(panel);
+    // Some sozinho depois de um tempo (a decisão é no calor do momento).
+    setTimeout(() => { if (panel.isConnected) panel.remove(); }, 15000);
   }
 
   // ── Forçar rolagem (Push) ─────────────────────────────────────────────────
