@@ -18,6 +18,12 @@ tudo de todos; Roll20 (ou similar) só como mapa. Sem mapa/tokens/VTT.
   mantém o BroadcastChannel (mesmo aparelho) e expõe
   `CoC.campaign.transportMode` (`local` | `remote`). Teste:
   `js/tests/test-transport-fallback.js`. SW `v120`.
+- **Cores das barras de PV/SAN/PM sumidas desde jun/2026:** um `*/` dentro de
+  comentários (`--text-*/--fs-nav`, `--hp-*/--san-*`) fechava o comentário
+  cedo em `css/tokens.css`, `css/keeper.css` e `css/investigator.css`. O
+  navegador descartava o `:root` dos eixos de vitais (barras transparentes no
+  painel do Guardião) e as grades `.inv-kpis` / `.ed-vitals` (KPIs empilhados).
+  Teste: `js/tests/test-css-integrity.js` varre todas as folhas.
 
 ## 2026-12-07 - Auditoria de reativação (Fases 3–4)
 

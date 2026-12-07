@@ -1262,7 +1262,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    PAINEL DE COMANDO DA MESA — roster de investigadores (porte do protótipo)
    Superfícies/texto/acento mapeados aos tokens de tema (13 presets + custom).
-   Eixos de vitais (--hp-*/--san-*/--mp-axis/--myth*) são fixos (semânticos).
+   Eixos de vitais (--hp-*, --san-*, --mp-axis, --myth*) são fixos (semânticos).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* — KPIs reativos — */
