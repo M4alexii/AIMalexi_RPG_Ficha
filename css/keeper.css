@@ -1265,38 +1265,6 @@
    Eixos de vitais (--hp-*, --san-*, --mp-axis, --myth*) são fixos (semânticos).
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* — KPIs reativos — */
-.inv-kpis {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.6rem;
-  margin-bottom: 0.85rem;
-}
-.inv-kpi {
-  background: linear-gradient(180deg, var(--bg-card-hi), var(--bg-card));
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 0.6rem 0.85rem;
-  box-shadow: var(--shadow-1);
-}
-.inv-kpi-v {
-  font-family: var(--font-serif);
-  font-size: var(--fs-h2);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--ink);
-}
-.inv-kpi-l {
-  font-family: var(--font-typewriter);
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
-  margin-top: 0.3rem;
-  display: block;
-}
-.inv-kpi.danger .inv-kpi-v { color: var(--myth-bright); }
-.inv-kpi.dead   .inv-kpi-v { color: var(--ink-dim); }
 
 /* — Toolbar de ordenação — */
 .inv-toolbar {
@@ -1620,6 +1588,13 @@
 .inv-adj-form input:focus, .inv-adj button:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 1px; }
 .inv-adj-msg { margin: 0; min-height: 1em; font-size: 0.78rem; color: var(--err, var(--hp-crit)); }
 .inv-adj-msg:empty { display: none; }
+
+/* — Pedido de teste (KEEPER_ROLL_REQUEST): mesmo popover, borda latão — */
+.inv-req { border-color: var(--brass); }
+.inv-req .inv-adj-chips button { font-size: 0.72rem; font-weight: 600; }
+.inv-req .inv-adj-chips button:hover { border-color: var(--brass-bright); color: var(--brass-bright); }
+.inv-req.is-all { left: auto; right: 0.6rem; width: min(360px, calc(100% - 1.2rem)); }
+.is-header .roll-all { margin-left: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .inv-card, .inv-fill, .inv-float, .inv-warn { transition: none !important; animation: none !important; }
@@ -2651,194 +2626,6 @@
 
 .session-entry.handwritten .session-entry-author {
   color: var(--keeper-accent-bright);
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Keeper Notes Advanced — Phase B (UI Components)
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Split-pane lista | editor. No mobile colapsa em coluna única (lista em cima,
-   editor embaixo) — antes era grid inline 280px+1fr que esmagava o editor. */
-.ktab-panel[data-ktab="notas"].active {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 1rem;
-  min-height: 600px;
-}
-
-#keeper-notes-list {
-  background: var(--bg-deep);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  border-right: 1px solid var(--ink-faded);
-  padding: 1rem;
-  overflow-y: auto;
-}
-
-#keeper-notes-editor {
-  padding: 1rem;
-  overflow-y: auto;
-  min-width: 0;
-}
-
-@media (max-width: 900px) {
-  .ktab-panel[data-ktab="notas"].active {
-    grid-template-columns: 1fr;
-    min-height: 0;
-  }
-  #keeper-notes-list {
-    border-right: none;
-    border-bottom: 1px solid var(--ink-faded);
-    max-height: 45vh;
-  }
-}
-
-.journal-search {
-  width: 100%;
-  padding: 0.6rem;
-  border: 1px solid var(--ink-faded);
-  border-radius: var(--radius);
-  background: var(--bg-card);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  margin-bottom: 0.8rem;
-}
-
-.journal-search::placeholder {
-  color: var(--ink-faded);
-}
-
-.notes-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.notes-list-empty {
-  color: var(--ink-dim);
-  font-style: italic;
-  padding: 1rem;
-  text-align: center;
-}
-
-.note-item {
-  padding: 0.6rem 0.8rem;
-  border-left: 3px solid transparent;
-  background: var(--bg-card-hi);
-  cursor: pointer;
-  border-radius: var(--radius);
-  transition: all 0.15s ease;
-}
-
-.note-item:hover {
-  background: var(--bg-card);
-  border-left-color: var(--brass);
-  transform: translateX(4px);
-}
-
-.note-item.active {
-  background: var(--bg-card);
-  border-left-color: var(--brass);
-  box-shadow: inset 0 0 8px rgba(184, 146, 79, 0.15);
-}
-
-.note-item-title {
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 0.2rem;
-}
-
-.note-item-date {
-  font-size: 0.7rem;
-  color: var(--ink-faded);
-}
-
-.note-item-tags {
-  font-size: 0.75rem;
-  margin-top: 0.3rem;
-}
-
-.note-item-tags span {
-  display: inline-block;
-  background: rgba(184, 146, 79, 0.2);
-  border: 1px solid var(--brass);
-  color: var(--brass-bright);
-  padding: 0.1rem 0.4rem;
-  border-radius: 0.3rem;
-  margin-right: 0.3rem;
-  font-size: 0.65rem;
-}
-
-#keeper-notes-editor {
-  background: var(--bg-card);
-  border-radius: var(--radius);
-  border: 1px solid var(--ink-faded);
-}
-
-#note-preview,
-#note-backlinks {
-  border: 1px solid var(--ink-faded);
-  border-radius: var(--radius);
-  background: var(--bg-deep);
-  padding: 0.8rem;
-  overflow-y: auto;
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-#note-preview {
-  min-height: 200px;
-  max-height: 200px;
-}
-
-#note-backlinks {
-  min-height: 150px;
-  max-height: 150px;
-}
-
-#note-backlinks ul {
-  margin: 0;
-  padding: 0 0 0 1rem;
-}
-
-#note-backlinks li {
-  cursor: pointer;
-  color: var(--brass-bright);
-  text-decoration: underline;
-  margin-bottom: 0.3rem;
-}
-
-#note-backlinks li:hover {
-  text-decoration: none;
-}
-
-textarea {
-  font-family: var(--font-mono);
-}
-
-/* Folder view (Notas Avançadas) */
-.notes-folder {
-  margin-bottom: 0.5rem;
-}
-
-.notes-folder-head {
-  cursor: pointer;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--brass-bright);
-  padding: 0.4rem 0.2rem;
-  border-bottom: 1px solid var(--ink-faded);
-  margin-bottom: 0.4rem;
-  user-select: none;
-}
-
-.notes-folder-head:hover {
-  color: var(--keeper-accent-bright, var(--brass));
 }
 
 /* Botão 📝 no card do investigador (Keeper↔Investigador) */

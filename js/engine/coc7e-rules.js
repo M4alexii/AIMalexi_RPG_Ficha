@@ -455,11 +455,13 @@ window.CoC = window.CoC || {};
    * @returns {{
    *   mandatory: Set<string>,  // perícias fixas da ocupação (todas as opções de "A | B")
    *   chosen:    Set<string>,  // perícias livres designadas pelo jogador (sem duplicar mandatórias)
-   *   effective: Set<string>,  // mandatory ∪ chosen — o que conta no pool da ocupação
+   *   effective: Set<string>,  // mandatory ∪ chosen ∪ {Nível de Crédito} — o que conta no pool da ocupação
    *   freeBudget:number,       // anySkillsCount (quantas livres a ocupação permite)
    *   freeUsed:  number        // quantas livres já foram designadas
    * }}
    */
+  const CREDIT_SKILL = "Nível de Crédito";
+
   function buildOccupationContext(occ, character) {
     const mandatory = new Set();
     if (occ && Array.isArray(occ.skills)) {
@@ -476,6 +478,10 @@ window.CoC = window.CoC || {};
     }
     const effective = new Set(mandatory);
     chosen.forEach((n) => effective.add(n));
+    // CoC 7e: o Nível de Crédito é comprado com os pontos de OCUPAÇÃO (dentro da
+    // faixa da ocupação), mesmo sem constar da lista de perícias. Sem isto, o
+    // Crédito mínimo gravado pelo assistente era cobrado do Interesse Pessoal.
+    if (occ) effective.add(CREDIT_SKILL);
     const freeBudget = occ ? num(occ.anySkillsCount) : 0;
     return { mandatory, chosen, effective, freeBudget, freeUsed: chosen.size };
   }

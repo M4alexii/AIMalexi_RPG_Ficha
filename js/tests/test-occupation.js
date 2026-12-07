@@ -37,7 +37,7 @@
   assertEq(ctx.mandatory.size, 0, "Personalizada: nenhuma perícia obrigatória");
   assertEq(ctx.freeBudget, 8, "Personalizada: 8 perícias livres");
   assertEq(ctx.freeUsed, 3, "Personalizada: 3 livres designadas");
-  assertEq(ctx.effective.size, 3, "Personalizada: effective = chosen quando não há obrigatórias");
+  assertEq(ctx.effective.size, 4, "Personalizada: effective = chosen + Nível de Crédito quando não há obrigatórias");
   assert(ctx.effective.has("Lábia"), "Personalizada: perícia designada entra no pool da ocupação");
 
   // 3) Atribuição de gasto (base 0 p/ custom): designadas → ocupação; resto → interesse.
@@ -78,4 +78,23 @@
   assert(ctxMed.effective.has("Medicina") && ctxMed.effective.has("Psicologia"),
     "Médico: effective = obrigatórias ∪ designadas");
   assertEq(rules.calcOccupationPoints("EDU*4", attrs).points, 240, "Médico: EDU*4 = 240");
+
+  // 7) CoC 7e: Nível de Crédito sai dos pontos de OCUPAÇÃO, não do Interesse Pessoal,
+  //    mesmo sem constar da lista (o assistente grava o mínimo da faixa: Médico 30).
+  assert(ctxMed.effective.has("Nível de Crédito"), "Crédito conta no pool da ocupação");
+  assert(!ctxMed.mandatory.has("Nível de Crédito"), "Crédito não vira perícia obrigatória (marca ◆ inalterada)");
+  assert(!rules.buildOccupationContext(null, {}).effective.has("Nível de Crédito"),
+    "Sem ocupação, nada entra no pool da ocupação");
+  var recem = {
+    investigator: { occupation: "" },
+    attributes: { EDU: { value: 60 }, INT: { value: 50 } },
+    skills: { "Nível de Crédito": { value: 30 } }
+  };
+  var occOrig = window.CoCData.findOccupation;
+  window.CoCData.findOccupation = function (n) { return n === "Médico" ? medico : null; };
+  recem.investigator.occupation = "Médico";
+  var prov = rules.computeSkillProvenance(recem, "Nível de Crédito");
+  window.CoCData.findOccupation = occOrig;
+  assertEq(prov.interest, 0, "Médico recém-criado: Crédito 30 não consome Interesse");
+  assertEq(prov.occupation, 30, "Médico recém-criado: Crédito 30 sai da Ocupação");
 })();

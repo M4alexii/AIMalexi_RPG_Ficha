@@ -75,7 +75,9 @@ window.CoC = window.CoC || {};
       timeline.filter(function (e) { return e && (e.type === 'session' || e.cls === 'session'); }).length;
     // Pistas: linhas não-vazias na lore de pistas
     var clues = 0;
-    if (typeof lore.pistas === 'string' && lore.pistas.trim()) {
+    if (Number(lore.clueCount) > 0) {
+      clues = Number(lore.clueCount);   // caderno único: tópicos "Pistas" do Diário
+    } else if (typeof lore.pistas === 'string' && lore.pistas.trim()) {
       clues = lore.pistas.split('\n').filter(function (l) { return l.trim(); }).length;
     }
     return {
@@ -105,10 +107,14 @@ window.CoC = window.CoC || {};
     catch (e) { return 0; }
   }
 
-  // Lê a lore local do Guardião (pistas etc.) — mesma chave de keeper-notes.js.
+  // Pistas do caderno único (Diário): cada tópico da categoria Pistas conta 1.
   function _loreData() {
-    try { var v = localStorage.getItem('aimalexi-rpg/keeper-lore'); return v ? JSON.parse(v) : {}; }
-    catch (e) { return {}; }
+    try {
+      var v = localStorage.getItem('aimalexi-rpg/keeper-journal-topics');
+      var topics = v ? JSON.parse(v) : [];
+      var n = (Array.isArray(topics) ? topics : []).filter(function (t) { return t && t.category === 'pista'; }).length;
+      return { clueCount: n };
+    } catch (e) { return {}; }
   }
 
   function render() {

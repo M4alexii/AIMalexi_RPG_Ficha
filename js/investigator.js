@@ -1025,23 +1025,9 @@
 
   // §17 — Teste de Sanidade rápido (rola d100 ≤ SAN atual).
   function _rollSanCheck() {
-    const c = state.character;
-    const san = Number(c?.derived?.SAN?.current ?? c?.derived?.SAN?.value) || 0;
-    const result = dice.rollD100(state.rollMods.bp || null);
-    // Teste de SAN é pass/fail vs SAN atual (sem graus de dificuldade do Guardião).
-    const graded = dice.gradeRoll(result.value, san, "regular");
-    const entry = {
-      kind:  "san-check",
-      skill: "🧠 Teste de Sanidade",
-      target: san,
-      d100:  result.value,
-      level: graded.level,
-      met:   graded.met,
-      note:  graded.met ? "Sanidade preservada" : "⚠ Perda de Sanidade — veja a fonte do horror",
-      luckCost: 0,
-    };
-    if (window.CoC.views.rolls && window.CoC.views.rolls.registerRoll) {
-      window.CoC.views.rolls.registerRoll(entry);
+    // Lógica em rolls.rollSanity (passa pelo executor → o Guardião vê o resultado).
+    if (window.CoC.views.rolls && window.CoC.views.rolls.rollSanity) {
+      window.CoC.views.rolls.rollSanity({ bp: state.rollMods.bp || null });
     }
   }
 

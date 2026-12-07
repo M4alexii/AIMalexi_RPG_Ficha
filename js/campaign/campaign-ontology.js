@@ -43,6 +43,9 @@ window.CoC.campaign = window.CoC.campaign || {};
     // Ajuste de vitais iniciado pelo Guardião (dano/perda SAN aplicados na ficha).
     // targetPeerId filtra o destinatário; outros jogadores ignoram o evento.
     KEEPER_VITALS_ADJUST: { domain: 'keeper', requiredFields: ['targetPeerId', 'kind', 'amount'] },
+    // Pedido de teste: o Guardião escolhe perícia/característica/Sorte/Sanidade e a
+    // dificuldade; targetPeerId '*' = todos. O resultado volta como ROLL_* no trace.
+    KEEPER_ROLL_REQUEST:  { domain: 'keeper', requiredFields: ['targetPeerId', 'skill', 'requestId'] },
   };
 
   // ── validate(type, payload) → { ok, errors[] } ────────────────────────────

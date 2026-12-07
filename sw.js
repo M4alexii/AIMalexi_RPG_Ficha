@@ -13,7 +13,7 @@
    Para forçar atualização imediata: incremente CACHE_VERSION abaixo.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-const CACHE_VERSION = "v120";
+const CACHE_VERSION = "v125";
 const CACHE_NAME = "aimalexi-rpg-" + CACHE_VERSION;
 
 // Assets que devem estar disponíveis offline imediatamente após instalação.
@@ -91,13 +91,11 @@ const PRECACHE_URLS = [
   "./js/investigator.js",
   "./js/keeper.js",
   "./js/keeper-tabs.js",
-  "./js/keeper-notes.js",
+  "./js/keeper-notebook-merge.js",
   "./js/keeper-journal.js",
   "./js/keeper-standard-pack.js",
   "./js/keeper-dashboard-summary.js",
   "./js/keeper-tour.js",
-  "./js/keeper-notes-advanced.js",
-  "./js/keeper-notes-ui.js",
   "./js/guia.js",
   "./data/skills.js",
   "./data/skills-encyclopedia.js",
@@ -114,6 +112,7 @@ const PRECACHE_URLS = [
   "./js/compendium/compendium.js",
   "./js/campaign/campaign-ontology.js",
   "./js/campaign/vitals-adjust.js",
+  "./js/campaign/roll-request.js",
   "./js/campaign/pin-system.js",
   "./js/campaign/transport.js",
   "./js/campaign/campaign-store.js",
