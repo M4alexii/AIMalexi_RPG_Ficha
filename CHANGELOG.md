@@ -5,6 +5,20 @@ Histórico resumido de mudanças relevantes do AIMalexi RPG Ficha.
 Para detalhes históricos de arquitetura e fases antigas, consulte também
 `Melhorias/DIRETRIZ_OFICIAL_V1.md`.
 
+## 2026-12-07 - Ficha online (Fase A: sessão online)
+
+Reescopo aprovado pelo proprietário: ficha online + painel do Guardião com
+tudo de todos; Roll20 (ou similar) só como mapa. Sem mapa/tokens/VTT.
+
+### Corrigido
+
+- **Campanha morria sem o SDK do Supabase:** `js/campaign/supabase-transport.js`
+  trocava o transport mesmo quando o SDK não carregava (offline, CDN fora,
+  bloqueador) e `init()` virava no-op. Agora só troca com SDK presente; senão
+  mantém o BroadcastChannel (mesmo aparelho) e expõe
+  `CoC.campaign.transportMode` (`local` | `remote`). Teste:
+  `js/tests/test-transport-fallback.js`. SW `v120`.
+
 ## 2026-12-07 - Auditoria de reativação (Fases 3–4)
 
 Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07

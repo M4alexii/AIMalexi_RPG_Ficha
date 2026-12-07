@@ -140,6 +140,7 @@ load('js/tests/test-xss-views.js');
 load('js/tests/test-theme-contrast.js');
 load('js/tests/test-storage-persistence.js');
 load('js/tests/test-roll-policy.js');
+load('js/tests/test-transport-fallback.js');
 const elapsed = Date.now() - t0;
 
 // ── Relatório final ───────────────────────────────────────────────────────
