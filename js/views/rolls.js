@@ -164,6 +164,94 @@ window.CoC.views = window.CoC.views || {};
     registerRoll(entry);
   }
 
+  // ── Teste de Sanidade ─────────────────────────────────────────────────────
+  // Pass/fail contra a SAN atual (sem graus de dificuldade). Passa pelo executor
+  // como ROLL_ATTRIBUTE("Sanidade") para o Guardião ver o resultado na timeline —
+  // antes ia só para o log local.
+  function rollSanity(opts = {}) {
+    const c   = cocStore.getState().character;
+    const san = Number(c?.derived?.SAN?.current ?? c?.derived?.SAN?.value) || 0;
+    const bp  = opts.bp != null ? opts.bp : (_mods.bp || null);
+    const result = dice.rollD100(bp || null);
+    const graded = dice.gradeRoll(result.value, san, "regular");
+    const entry = {
+      kind:  "san-check",
+      skill: "🧠 Teste de Sanidade",
+      target: san,
+      d100:  result.value,
+      level: graded.level,
+      met:   graded.met,
+      note:  graded.met ? "Sanidade preservada" : "⚠ Perda de Sanidade — veja a fonte do horror",
+      luckCost: 0,
+    };
+    cocExecutor.execute({
+      type: 'ROLL_ATTRIBUTE',
+      payload: {
+        attribute: "Sanidade", result: san, roll: result.value,
+        level: graded.level, met: graded.met, difficulty: "regular", bp: bp || null,
+      },
+    });
+    registerRoll(entry);
+    return entry;
+  }
+
+  // ── Pedido de teste do Guardião (KEEPER_ROLL_REQUEST) ─────────────────────
+  // Cartão fixo junto aos avisos: "O Guardião pede: Furtividade (Difícil)".
+  // Fica até o jogador rolar ou dispensar; o resultado volta pelo trace normal.
+  const _seenRequests = new Set();
+  function presentRollRequest(req) {
+    const RR = window.CoC.campaign && window.CoC.campaign.rollRequest;
+    if (!RR || !req || !req.skill || _seenRequests.has(req.requestId)) return;
+    _seenRequests.add(req.requestId);
+    const host = document.querySelector(".toast-container") || (() => {
+      // garante o container (o 1º aviso o cria)
+      if (window.CoC.ui && window.CoC.ui.toast) window.CoC.ui.toast("O Guardião pediu um teste.", { type: "info", duration: 1500 });
+      return document.querySelector(".toast-container");
+    })();
+    if (!host) return;
+    const old = host.querySelectorAll(".roll-request-card");
+    if (old.length >= 3) old[0].remove();
+
+    const card = el("div", {
+      class: "roll-request-card",
+      role: "alert",
+      style: {
+        pointerEvents: "auto", maxWidth: "420px", minWidth: "260px",
+        background: "var(--bg-card-hi)", color: "var(--ink)",
+        border: "1px solid var(--brass)", borderLeft: "4px solid var(--brass)",
+        borderRadius: "var(--radius)", padding: "0.6rem 0.75rem",
+        boxShadow: "0 4px 18px rgba(0,0,0,0.6)", fontSize: "0.9rem"
+      }
+    });
+    card.appendChild(el("div", {
+      style: { fontFamily: "var(--font-mono)", fontSize: "0.7rem", letterSpacing: "0.08em",
+               textTransform: "uppercase", color: "var(--ink-dim)", marginBottom: "0.2rem" }
+    }, ["🎲 O Guardião pede um teste"]));
+    card.appendChild(el("div", {
+      style: { fontFamily: "var(--font-serif)", fontSize: "1.05rem", marginBottom: req.note ? "0.2rem" : "0.45rem" }
+    }, [RR.label(req)]));
+    if (req.note) card.appendChild(el("div", {
+      style: { fontStyle: "italic", color: "var(--ink-dim)", marginBottom: "0.45rem" }
+    }, [req.note]));
+
+    const row = el("div", { style: { display: "flex", gap: "0.35rem", flexWrap: "wrap" } });
+    row.appendChild(el("button", {
+      class: "btn-primary",
+      on: { click: () => {
+        card.remove();
+        const t = RR.resolve(req.skill);
+        const o = { difficulty: req.difficulty || "regular", bp: req.bp || "" };
+        if (t.kind === "san") rollSanity({ bp: "" });
+        else if (t.kind === "attribute") rollAttribute(t.code, o);
+        else rollSkill(t.name, o);
+      } }
+    }, ["🎲 Rolar"]));
+    row.appendChild(el("button", { class: "btn-ghost", on: { click: () => card.remove() } }, ["Agora não"]));
+    card.appendChild(row);
+    host.appendChild(card);
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* opcional */ }
+  }
+
   // ── Painel pós-rolagem (efêmero — aparece no #roll-log) ───────────────────
 
   function presentPostRollActions(entry) {
@@ -295,6 +383,8 @@ window.CoC.views = window.CoC.views || {};
     registerRoll,
     rollSkill,
     rollAttribute,
+    rollSanity,
+    presentRollRequest,
     setRollMods,
   });
 

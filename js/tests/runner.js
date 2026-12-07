@@ -69,6 +69,7 @@ load('js/campaign/campaign-persistence.js');
 load('js/campaign/outbox-indexeddb.js');
 load('js/campaign/supabase-persistence-adapter.js');
 load('js/campaign/vitals-adjust.js');
+load('js/campaign/roll-request.js');
 load('js/core/actions.js');           // isSacred — usado por campaign-sync
 load('js/campaign/campaign-sync.js');
 load('js/keeper-dashboard-summary.js');
@@ -144,6 +145,7 @@ load('js/tests/test-roll-policy.js');
 load('js/tests/test-transport-fallback.js');
 load('js/tests/test-css-integrity.js');
 load('js/tests/test-vitals-adjust.js');
+load('js/tests/test-roll-request.js');
 const elapsed = Date.now() - t0;
 
 // ── Relatório final ───────────────────────────────────────────────────────

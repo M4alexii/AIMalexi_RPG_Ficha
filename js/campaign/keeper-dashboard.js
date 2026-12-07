@@ -205,6 +205,11 @@ window.CoC.campaign = window.CoC.campaign || {};
     var btnReactivate = $s('#btn-reactivate-campaign');
     var btnDiscard    = $s('#btn-discard-stale');
 
+    var btnReqAll = $s('#btn-roll-request-all');
+    if (btnReqAll) btnReqAll.onclick = function () {
+      var RR = window.CoC.campaign.rollRequest;
+      if (RR) _openRollRequest(btnReqAll, RR.TARGET_ALL);
+    };
     if (btnCreate)     btnCreate.onclick     = _createCampaign;
     if (btnJoin)       btnJoin.onclick       = _joinCampaign;
     if (btnManage)     btnManage.onclick     = _openCampaignModal;
@@ -582,6 +587,8 @@ window.CoC.campaign = window.CoC.campaign || {};
         if (inv) _openFichaModal(inv);
       } else if (action === 'dano' || action === 'san') {
         _openAdjust(act, peerId, action);
+      } else if (action === 'teste') {
+        _openRollRequest(act, peerId);
       } else if (action === 'encontro') {
         var invEnc = (_cs.getState().investigators || {})[peerId];
         var kApi = window.CoC && window.CoC.keeper;
@@ -674,6 +681,108 @@ window.CoC.campaign = window.CoC.campaign || {};
 
     setMode(kind);
     var card = opener.closest('.inv-card') || opener.parentNode;
+    card.appendChild(pop);
+    _adjPop = {
+      el: pop, opener: opener,
+      onKey: function (e) { if (e.key === 'Escape') { e.stopPropagation(); _closeAdjust(); } },
+      onOut: function (e) { if (!pop.contains(e.target) && e.target !== opener) _closeAdjust(); },
+    };
+    document.addEventListener('keydown', _adjPop.onKey, true);
+    document.addEventListener('pointerdown', _adjPop.onOut, true);
+    var first = chips.querySelector('button');
+    if (first) first.focus();
+  }
+
+  // ── Pedido de teste (KEEPER_ROLL_REQUEST) ────────────────────────────────
+  // Chips com os testes mais pedidos + campo com todas as perícias; dificuldade
+  // e bônus/penalidade em 1 toque. peerId '*' = todos. Lógica em roll-request.js.
+  var ROLL_CHIPS = ['Encontrar', 'Escutar', 'Furtividade', 'Psicologia', 'Esquivar', 'Sorte', 'Sanidade', 'POD'];
+
+  function _openRollRequest(opener, peerId) {
+    var RR = window.CoC.campaign.rollRequest;
+    if (!RR) return;
+    _closeAdjust();
+    var all = peerId === RR.TARGET_ALL;
+    var inv = all ? null : (_cs.getState().investigators || {})[peerId];
+    if (!all && !inv) return;
+    var state = { difficulty: 'regular', bp: null };
+
+    var pop = document.createElement('div');
+    pop.className = 'inv-adj inv-req' + (all ? ' is-all' : '');
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Pedir teste · ' + (all ? 'todos' : (inv.characterName || '')));
+
+    function seg(items, key) {
+      var wrap = document.createElement('div');
+      wrap.className = 'inv-adj-modes inv-req-seg';
+      wrap.style.gridTemplateColumns = 'repeat(' + items.length + ', 1fr)';
+      items.forEach(function (it) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = it[1];
+        b.setAttribute('aria-pressed', String(state[key] === it[0]));
+        b.onclick = function () {
+          state[key] = (key === 'bp' && state.bp === it[0]) ? null : it[0];
+          Array.prototype.forEach.call(wrap.children, function (x, i) {
+            x.setAttribute('aria-pressed', String(state[key] === items[i][0]));
+          });
+        };
+        wrap.appendChild(b);
+      });
+      return wrap;
+    }
+    pop.appendChild(seg([['regular', 'Regular'], ['hard', 'Difícil'], ['extreme', 'Extremo']], 'difficulty'));
+    pop.appendChild(seg([['bonus', '+ Bônus'], ['penalty', '+ Penalidade']], 'bp'));
+
+    var chips = document.createElement('div');
+    chips.className = 'inv-adj-chips';
+    ROLL_CHIPS.forEach(function (v) {
+      var c = document.createElement('button');
+      c.type = 'button'; c.textContent = v;
+      c.onclick = function () { send(v); };
+      chips.appendChild(c);
+    });
+    pop.appendChild(chips);
+
+    var form = document.createElement('form');
+    form.className = 'inv-adj-form';
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.maxLength = 80; inp.autocomplete = 'off';
+    inp.placeholder = 'Outra perícia…'; inp.setAttribute('aria-label', 'Perícia ou característica');
+    var dl = document.getElementById('roll-request-options');
+    if (!dl) {
+      dl = document.createElement('datalist'); dl.id = 'roll-request-options';
+      RR.options((window.CoCData && window.CoCData.skills) || []).forEach(function (n) {
+        var o = document.createElement('option'); o.value = n; dl.appendChild(o);
+      });
+      document.body.appendChild(dl);
+    }
+    inp.setAttribute('list', 'roll-request-options');
+    var ok = document.createElement('button');
+    ok.type = 'submit'; ok.textContent = 'Pedir';
+    form.appendChild(inp); form.appendChild(ok);
+    form.onsubmit = function (e) { e.preventDefault(); send(inp.value); };
+    pop.appendChild(form);
+    var msg = document.createElement('p');
+    msg.className = 'inv-adj-msg'; msg.setAttribute('role', 'status');
+    pop.appendChild(msg);
+
+    function send(skill) {
+      var req = RR.build({ target: peerId, skill: skill, difficulty: state.difficulty, bp: state.bp });
+      if (!req) { msg.textContent = 'Escolha um teste.'; inp.focus(); return; }
+      if (!_tp || !_cs.getState().connected) { msg.textContent = 'Sem campanha ativa.'; return; }
+      var evt = _ontology ? _ontology.make('KEEPER_ROLL_REQUEST', req)
+                          : Object.assign({ type: 'KEEPER_ROLL_REQUEST' }, req);
+      _tp.broadcast(evt);
+      var who = all ? 'todos' : (inv.characterName || '?');
+      _cs.pushTimeline({ type: 'KEEPER_ROLL_REQUEST', text: '🎲 Guardião pediu <b>' + _esc(RR.label(req)) + '</b> a ' + _esc(who) + '.', cls: 'ev-roll' });
+      _closeAdjust();
+      var ui = window.CoC && window.CoC.ui;
+      if (ui && ui.toast) ui.toast('Pedido enviado: ' + RR.label(req) + ' → ' + who, { type: 'success', duration: 2500 });
+    }
+
+    var card = all ? (opener.closest('.investigators-strip') || opener.parentNode) : (opener.closest('.inv-card') || opener.parentNode);
+    if (all) { pop.style.position = 'absolute'; pop.style.top = '2.6rem'; pop.style.bottom = 'auto'; }
+    if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
     card.appendChild(pop);
     _adjPop = {
       el: pop, opener: opener,
@@ -857,6 +966,7 @@ window.CoC.campaign = window.CoC.campaign || {};
             '<button type="button" class="inv-act ficha" data-inv-action="ficha" data-peer="' + _esc(pid) + '">⛶ ' + _esc(_t('keeper.inv.actOpen')) + '</button>' +
             '<button type="button" class="inv-act dano" data-inv-action="dano" data-peer="' + _esc(pid) + '" aria-haspopup="dialog"' + (dead || empty ? ' disabled' : '') + '>🩸 ' + _esc(_t('keeper.inv.actDamage')) + '</button>' +
             '<button type="button" class="inv-act san" data-inv-action="san" data-peer="' + _esc(pid) + '" aria-haspopup="dialog"' + (dead || empty ? ' disabled' : '') + '>🧠 ' + _esc(_t('keeper.inv.actSan')) + '</button>' +
+            '<button type="button" class="inv-act teste" data-inv-action="teste" data-peer="' + _esc(pid) + '" aria-haspopup="dialog"' + (dead || empty || !inv.online ? ' disabled' : '') + '>🎲 Pedir teste</button>' +
             '<button type="button" class="inv-act enc" data-inv-action="encontro" data-peer="' + _esc(pid) + '">⚔ ' + _esc(_t('keeper.inv.actEncounter')) + '</button>' +
             '<button type="button" class="inv-note-btn" data-inv-note="' + _esc(inv.characterName || '') + '" title="' + _esc(_t('keeper.inv.noteTitle')) + '">📝</button>' +
           '</div>' +

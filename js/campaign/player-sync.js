@@ -339,6 +339,13 @@ window.CoC.campaign = window.CoC.campaign || {};
       var ui = window.CoC && window.CoC.ui;
       if (ui && ui.toast) ui.toast('A campanha foi encerrada pelo Guardião.', { type: 'info', duration: 5000 });
     }
+    // Pedido de teste do Guardião (para mim ou para todos): cartão com [Rolar].
+    var RR = window.CoC.campaign && window.CoC.campaign.rollRequest;
+    if (RR && RR.isForMe(event, _tp.getPeerId())) {
+      var rv = window.CoC.views && window.CoC.views.rolls;
+      if (rv && rv.presentRollRequest) rv.presentRollRequest(event);
+      return;
+    }
     // Ajuste de vital enviado pelo Guardião: aplica na ficha do jogador.
     if (event.type === 'KEEPER_VITALS_ADJUST' && event.targetPeerId === _tp.getPeerId()) {
       var executor = window.CoC && window.CoC.core && window.CoC.core.executor;

@@ -1589,6 +1589,13 @@
 .inv-adj-msg { margin: 0; min-height: 1em; font-size: 0.78rem; color: var(--err, var(--hp-crit)); }
 .inv-adj-msg:empty { display: none; }
 
+/* — Pedido de teste (KEEPER_ROLL_REQUEST): mesmo popover, borda latão — */
+.inv-req { border-color: var(--brass); }
+.inv-req .inv-adj-chips button { font-size: 0.72rem; font-weight: 600; }
+.inv-req .inv-adj-chips button:hover { border-color: var(--brass-bright); color: var(--brass-bright); }
+.inv-req.is-all { left: auto; right: 0.6rem; width: min(360px, calc(100% - 1.2rem)); }
+.is-header .roll-all { margin-left: auto; }
+
 @media (prefers-reduced-motion: reduce) {
   .inv-card, .inv-fill, .inv-float, .inv-warn { transition: none !important; animation: none !important; }
 }
