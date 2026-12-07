@@ -544,6 +544,12 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
   [data-tooltip]::after { transition: none; }
 }
+/* Toque/tela estreita: sem hover, o balão nunca aparece, mas a caixa invisível
+   (nowrap, centrada no botão) vazava da tela no botão ⋯ do Guardião e criava
+   rolagem lateral de ~17 px. O texto continua no aria-label. */
+@media (hover: none), (max-width: 767px) {
+  [data-tooltip]::after { display: none; }
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    BOTÕES

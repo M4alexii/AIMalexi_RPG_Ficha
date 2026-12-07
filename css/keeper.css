@@ -1265,38 +1265,6 @@
    Eixos de vitais (--hp-*, --san-*, --mp-axis, --myth*) são fixos (semânticos).
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* — KPIs reativos — */
-.inv-kpis {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.6rem;
-  margin-bottom: 0.85rem;
-}
-.inv-kpi {
-  background: linear-gradient(180deg, var(--bg-card-hi), var(--bg-card));
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 0.6rem 0.85rem;
-  box-shadow: var(--shadow-1);
-}
-.inv-kpi-v {
-  font-family: var(--font-serif);
-  font-size: var(--fs-h2);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--ink);
-}
-.inv-kpi-l {
-  font-family: var(--font-typewriter);
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
-  margin-top: 0.3rem;
-  display: block;
-}
-.inv-kpi.danger .inv-kpi-v { color: var(--myth-bright); }
-.inv-kpi.dead   .inv-kpi-v { color: var(--ink-dim); }
 
 /* — Toolbar de ordenação — */
 .inv-toolbar {

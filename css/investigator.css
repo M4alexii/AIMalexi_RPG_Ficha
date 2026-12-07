@@ -3542,3 +3542,13 @@ body.immersion aside[data-tab="log"]:hover { opacity: 1; }
 /* Respiro extra no diário e identidade */
 body.immersion section[data-tab="diario"],
 body.immersion .identity-section { font-size: 1.05em; }
+
+/* ── J3: no celular, o bloco do personagem (retrato, atributos, Rolar Tudo,
+   Editar, Dependências) só aparece na aba Personagem. Nas demais abas os
+   vitais seguem na faixa fixa do topo (#mobile-vitals-strip), e o conteúdo
+   da aba começa na primeira tela em vez de ~1,5 tela abaixo. ── */
+@media (max-width: 767px) {
+  body[data-tab]:not([data-tab="personagem"]):not([data-tab=""]) .character-sidebar {
+    display: none;
+  }
+}

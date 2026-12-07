@@ -457,7 +457,6 @@ window.CoC.campaign = window.CoC.campaign || {};
     if (cbPlayers) cbPlayers.textContent = onlineN + ' conectado' + (onlineN !== 1 ? 's' : '');
 
     _bindSort();
-    _renderKpis(invs);
     _renderInvestigatorCards(invs);
   }
 
@@ -543,34 +542,6 @@ window.CoC.campaign = window.CoC.campaign || {};
       '</div>' +
       '<div class="inv-track"><div class="inv-fill" style="width:' + Math.round(pct * 100) + '%;background:' + _axisFill(pct, kind) + '"></div></div>' +
     '</div>';
-  }
-
-  // ── KPIs reativos ───────────────────────────────────────────────────────────
-  function _renderKpis(invs) {
-    var el = $s('#investigators-kpis');
-    if (!el) return;
-    var alive = invs.filter(function (i) { return (Number((i.status || {}).hp) || 0) > 0; });
-    var total = invs.length;
-    var dead  = total - alive.length;
-    var insane = alive.filter(function (i) {
-      var s = i.status || {}; return (Number(s.san) || 0) / (Number(s.sanMax) || 1) <= 0.18;
-    }).length;
-    var sanAvg = alive.length
-      ? Math.round(alive.reduce(function (a, i) {
-          var s = i.status || {}; return a + (Number(s.san) || 0) / (Number(s.sanMax) || 1);
-        }, 0) / alive.length * 100)
-      : 0;
-    function kpi(v, key, cls) {
-      return '<div class="inv-kpi' + (cls ? ' ' + cls : '') + '">' +
-        '<span class="inv-kpi-v">' + _esc(v) + '</span>' +
-        '<span class="inv-kpi-l">' + _esc(_t('keeper.inv.' + key)) + '</span></div>';
-    }
-    el.innerHTML =
-      kpi(total, 'kpiTotal', '') +
-      kpi(alive.length + '/' + total, 'kpiAlive', '') +
-      kpi(insane, 'kpiInsane', insane ? 'danger' : '') +
-      kpi(dead, 'kpiDead', dead ? 'dead' : '') +
-      kpi(sanAvg + '%', 'kpiSanAvg', '');
   }
 
   // ── Ordenação ────────────────────────────────────────────────────────────────
