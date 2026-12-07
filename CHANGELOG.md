@@ -5,6 +5,25 @@ Histórico resumido de mudanças relevantes do AIMalexi RPG Ficha.
 Para detalhes históricos de arquitetura e fases antigas, consulte também
 `Melhorias/DIRETRIZ_OFICIAL_V1.md`.
 
+## 2026-12-07 - Auditoria de reativação (Fases 3–4)
+
+Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07
+(`AUD-xx`) e pendências da auditoria de 2026-06-16 (`V-xx`, `STOR-xx`).
+
+### Corrigido
+
+- **V-01/V-03 (XSS por ficha importada):** `js/views/dashboard.js` escapa ícone de
+  arma/item e os vitais (cartões, app-bar e faixa móvel); `js/views/combat.js` escapa
+  tiros/rodada no card e munição/tiros nos campos do modal. Uma ficha JSON com
+  `<img onerror=…>` no ícone executava script ao abrir o resumo. SW `v114→v115`.
+
+### Adicionado
+
+- `js/tests/test-coc7e-golden.js`: investigadores-ouro (Harvey Walters, Brian) e
+  vetores de limite (Dano Extra/Corpo, PV, PM, MOV, idade, d100).
+- `js/tests/test-xss-views.js`: regressão de XSS com DOM falso mínimo (falhava 4/6
+  antes da correção).
+
 ## 2026-06-23 - Fonte única de persistência/autoridade (C-01/C-02) + testes
 
 Remedia achados críticos da auditoria de 2026-06-16 derivando da `event-ontology`

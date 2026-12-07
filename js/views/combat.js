@@ -88,7 +88,7 @@ window.CoC.views  = window.CoC.views  || {};
         '<div class="weapon-info">' +
           '<b>Perícia:</b> ' + escHtml(w.skill || '—') + ' (' + skillVal + '%)<br>' +
           '<b>Dano:</b> ' + escHtml(w.damage || '—') + (w.range ? ' · <b>Alc:</b> ' + escHtml(w.range) : '') + '<br>' +
-          (w.ammo != null ? '<b>Munição:</b> ' + escHtml(String(w.ammo)) + (w.ammoMax != null ? '/' + escHtml(String(w.ammoMax)) : '') + (w.shots ? ' (×' + w.shots + '/rd)' : '') + '<br>' : '') +
+          (w.ammo != null ? '<b>Munição:</b> ' + escHtml(String(w.ammo)) + (w.ammoMax != null ? '/' + escHtml(String(w.ammoMax)) : '') + (w.shots ? ' (×' + escHtml(String(w.shots)) + '/rd)' : '') + '<br>' : '') +
         '</div>' +
         (w.note ? '<div class="weapon-note">' + escHtml(w.note) + '</div>' : '') +
         '<div class="weapon-actions no-print">' +
@@ -144,9 +144,9 @@ window.CoC.views  = window.CoC.views  || {};
       '<div><label>Perícia</label><select id="w-skill">' + skillOptions + '</select></div>' +
       '<div><label>Dano</label><input id="w-damage" value="' + escHtml(w.damage || '') + '" placeholder="1D8+DB" /></div>' +
       '<div><label>Alcance</label><input id="w-range" value="' + escHtml(w.range || '') + '" placeholder="Toque, 15m, DES m" /></div>' +
-      '<div><label>Munição atual</label><input id="w-ammo" type="number" value="' + (w.ammo != null ? w.ammo : '') + '" /></div>' +
-      '<div><label>Munição máx (recarga)</label><input id="w-ammomax" type="number" value="' + (w.ammoMax != null ? w.ammoMax : '') + '" /></div>' +
-      '<div><label>Tiros/rodada</label><input id="w-shots" type="number" value="' + (w.shots != null ? w.shots : '') + '" /></div>' +
+      '<div><label>Munição atual</label><input id="w-ammo" type="number" value="' + (w.ammo != null ? escHtml(String(w.ammo)) : '') + '" /></div>' +
+      '<div><label>Munição máx (recarga)</label><input id="w-ammomax" type="number" value="' + (w.ammoMax != null ? escHtml(String(w.ammoMax)) : '') + '" /></div>' +
+      '<div><label>Tiros/rodada</label><input id="w-shots" type="number" value="' + (w.shots != null ? escHtml(String(w.shots)) : '') + '" /></div>' +
       '<div class="full-width"><label>Nota</label><textarea id="w-note">' + escHtml(w.note || '') + '</textarea></div>' +
       '<div class="full-width">' +
         '<label><input type="checkbox" id="w-impale"   ' + (w.impale   ? 'checked' : '') + ' /> Empala em Sucesso Extremo</label>' +
