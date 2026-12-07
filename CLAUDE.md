@@ -34,7 +34,7 @@ Zero-dep Node runner + 21 `test-*.js` suites, gated in CI via `.github/workflows
 
 ## Deployment
 
-Push to `main`. GitHub Pages serves from the root of `main` automatically. After adding any new JS/CSS file, add its path to `PRECACHE_URLS` in `sw.js` **and** bump `CACHE_VERSION` (currently `"v75"`). The SW uses cache-first with no `skipWaiting` (intentional - avoids interrupting a live session).
+Push to `main`. GitHub Pages serves from the root of `main` automatically. After adding any new JS/CSS file, add its path to `PRECACHE_URLS` in `sw.js` **and** bump `CACHE_VERSION` (currently `"v125"`). The SW uses cache-first with no `skipWaiting` (intentional - avoids interrupting a live session).
 
 Commit convention (per `AGENTS.md`): small thematic commits, `docs:`/`fix:`-style prefixes with PT-BR descriptions.
 

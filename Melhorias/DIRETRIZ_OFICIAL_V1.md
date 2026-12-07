@@ -88,8 +88,10 @@ na visão completa, responsividade (desktop/tablet/mobile). **Estrutura em 7 aba
 4. **Encontro e Combate** — adicionar investigadores/NPCs/criaturas; controlar iniciativa, dano,
    armadura, munição, condições, ferimentos graves, morte.
 5. **Timeline e Event Log** — registro cronológico (rolagens/ações/alterações/eventos), persistente.
-6. **Lore da Campanha** — wiki interna (facções, mistérios, locais, pistas, cronologia, personagens).
-7. **Diário do Mestre** — anotações livres (planejamento/ideias/preparação), separado da Lore.
+6. **Diário do Mestre (caderno único)** — lore (facções, mistérios, locais, pistas, cronologia,
+   personagens), sessões, NPCs e notas num só lugar. *Emenda 2026-12-07 (decisão do proprietário):*
+   a antiga separação Lore × Diário × Notas Avançadas gerava três lugares para a mesma anotação;
+   foram unificados no Diário, com migração sem perda.
 
 **Dashboard central do Mestre:** visão completa da mesa em tempo real — Investigadores
 (PV/SAN/PM/Sorte/condições), Campanha (eventos/timeline/atividade), Combate (iniciativa/
@@ -310,6 +312,22 @@ AUD-05/AUD-06 (evolução, Forçar/Sorte). Um commit por item.
 - *Próxima etapa:* decisões pendentes do proprietário — C-03 (modelo de morte/morrendo da 7e),
   AUD-08 (persistência fora do orquestrador), CDN/SRI do Supabase, aviso Chaosium; Fase 6
   (viabilidade da Mesa 2.5D/3D, somente leitura).
+
+### 2026-12-07 — Sessão 9 (UX do jogador e do Guardião — PR 64)
+
+Análise de UX rodando o app (celular 390 px e desktop, Guardião + jogador em duas abas);
+o proprietário aprovou os 3 primeiros passos, o caderno único e o pedido de teste.
+
+- *Anterior:* Sorte/Forçar só dentro da aba Log (invisível no celular); Crédito cobrado do
+  Interesse; bloco do personagem no topo de toda aba no celular; KPIs do Guardião duplicados;
+  Guardião sem como pedir teste; teste de SAN não chegava ao Guardião; três cadernos.
+- *Atual:* J1 painel pós-rolagem junto ao aviso; J2 Crédito no pool da ocupação
+  (`buildOccupationContext`); lateral só na aba Personagem (≤767 px); `KEEPER_ROLL_REQUEST`
+  (`roll-request.js`) e `rolls.rollSanity` via executor; caderno único
+  (`keeper-notebook-merge.js`, chaves antigas preservadas). SW v121 → v125.
+- *Impacto:* menos toques por teste, regra de pontos correta, Guardião conduz testes pela ficha
+  ao lado do Roll20, um só lugar para anotar.
+- *Próxima etapa:* demais itens da análise (J4–J11, G3–G8) aguardam priorização do proprietário.
 
 ---
 

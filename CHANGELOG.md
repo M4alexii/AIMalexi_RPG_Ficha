@@ -5,6 +5,38 @@ Histórico resumido de mudanças relevantes do AIMalexi RPG Ficha.
 Para detalhes históricos de arquitetura e fases antigas, consulte também
 `Melhorias/DIRETRIZ_OFICIAL_V1.md`.
 
+## 2026-12-07 - Experiência do jogador e do Guardião (PR 64)
+
+Itens aprovados pelo proprietário a partir da análise de UX (IDs J*/G*).
+
+### Corrigido
+
+- **J1 — Sorte e Forçar escondidos:** o painel pós-rolagem só existia dentro de
+  `#roll-log` (aba Log, em "Mais" no celular). Agora aparece junto ao aviso de
+  resultado quando o Log não está à vista. `js/views/rolls.js`. SW `v121`.
+- **J2 — Nível de Crédito no pool errado (regra 7e):** era cobrado do Interesse
+  Pessoal; agora conta nos pontos de Ocupação (`buildOccupationContext`).
+  Teste em `test-occupation.js`. SW `v122`.
+- **Layout no celular:** o bloco do personagem (~777 px) só aparece na aba
+  Personagem; KPIs duplicados da aba Investigadores do Guardião removidos;
+  tooltip invisível que criava rolagem lateral de 17 px desligado em toque. SW `v123`.
+- **Teste de Sanidade não chegava ao Guardião:** agora passa pelo executor
+  (`rolls.rollSanity` → `ROLL_ATTRIBUTE "Sanidade"`).
+
+### Adicionado
+
+- **G1 — Pedido de teste do Guardião:** `KEEPER_ROLL_REQUEST` (individual ou
+  todos), com dificuldade e bônus/penalidade; o jogador rola com 1 toque e o
+  resultado aparece na timeline. `js/campaign/roll-request.js`,
+  `test-roll-request.js`. SW `v124`.
+
+### Alterado
+
+- **Caderno único do Guardião:** Lore e Notas Avançadas entram no Diário. Na
+  1ª abertura os dados salvos viram tópicos (nada é apagado; chaves antigas
+  preservadas). Removidos `keeper-notes*.js` e as duas abas.
+  `js/keeper-notebook-merge.js`, `test-keeper-notebook-merge.js`. SW `v125`.
+
 ## 2026-12-07 - Ficha online (Fase A: sessão online)
 
 Reescopo aprovado pelo proprietário: ficha online + painel do Guardião com
