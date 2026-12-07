@@ -301,6 +301,9 @@ AUD-05/AUD-06 (evolução, Forçar/Sorte). Um commit por item.
   ≥4.5:1 nos 12 temas × 4 fundos; `test-theme-contrast.js` trava o piso. Fora do escopo e ainda
   abaixo do alvo: `--accent` como UI (3:1) em arkham/cosmic/agencia e `--on-accent` em
   lovecraft/miskatonic/sepia/obsidian. SW v117.
+- *STOR-02 + AUD-04:* quota do IDB agora avisa (`classifyWriteError`); `requestPersistence()`
+  pede armazenamento persistente após a 1ª gravação (estado em `storage.persistState`). Sem
+  mudança de schema, chaves ou DB_VERSION. Pendente: mostrar `persistState` no lembrete de backup. SW v118.
 - *Próxima etapa:* demais itens aprovados, na ordem acima.
 
 ---

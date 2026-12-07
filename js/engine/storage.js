@@ -77,6 +77,40 @@ window.CoC = window.CoC || {};
     }
   }
 
+  /**
+   * Classifica um erro de gravação. Cota cheia vira "quota" (a UI avisa para
+   * exportar o JSON); o resto é "write". Cobre IndexedDB (tx.error com
+   * name "QuotaExceededError") e códigos legados (22 / Firefox 1014).
+   */
+  function classifyWriteError(e) {
+    if (!e) return "write";
+    const name = e.name || "";
+    if (name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED") return "quota";
+    if (e.code === 22 || e.code === 1014) return "quota";
+    return "write";
+  }
+
+  // ─── Armazenamento persistente (navigator.storage.persist) ───────────
+  // Sem persist() o navegador trata os dados como "best-effort" e pode
+  // apagá-los sob pressão de espaço (e o Safari, após 7 dias sem uso fora do
+  // modo app). Pedido uma única vez, depois da primeira gravação real.
+  let persistState = "unknown";   // unknown | pending | granted | denied | unsupported
+  function requestPersistence() {
+    if (persistState !== "unknown") return persistState;
+    const nav = (typeof navigator !== "undefined") ? navigator : null;
+    if (!nav || !nav.storage || typeof nav.storage.persist !== "function") {
+      persistState = "unsupported";
+      return persistState;
+    }
+    persistState = "pending";
+    try {
+      Promise.resolve(nav.storage.persist())
+        .then((ok) => { persistState = ok ? "granted" : "denied"; })
+        .catch(() => { persistState = "denied"; });
+    } catch (e) { persistState = "denied"; }
+    return persistState;
+  }
+
   // ─── Detecção de disponibilidade ─────────────────────────────────────
   function isLocalStorageAvailable() {
     try {
@@ -234,9 +268,12 @@ window.CoC = window.CoC || {};
         }
       } catch (e) {
         console.error("Persist failed for", key, e);
-        emitError({ type: "write", key, backend, error: e });
+        const type = classifyWriteError(e);
+        if (type === "quota") console.error("⚠ Cota do navegador excedida! Use Exportar JSON urgentemente.");
+        emitError({ type, key, backend, error: e });
       }
     }
+    if (backend !== "memory") requestPersistence();
   }
 
   /**
@@ -805,7 +842,10 @@ window.CoC = window.CoC || {};
     saveBlob, getBlob, deleteBlob,
     // Resiliência / recuperação:
     forceFlush, onError, getGhost, recoverGhost, getCorruptedEntries,
-    get lastErrorAt() { return lastErrorAt; }
+    get lastErrorAt() { return lastErrorAt; },
+    // Armazenamento persistente / classificação de erro (auditoria 2026-12):
+    classifyWriteError, requestPersistence,
+    get persistState() { return persistState; }
   };
 
 })();

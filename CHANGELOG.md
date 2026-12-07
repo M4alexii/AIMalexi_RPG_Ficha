@@ -25,6 +25,13 @@ Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07
   de cada tema — antes 1.4–3.2:1 em 12/12 temas. Valores calculados clareando/escurecendo
   a cor original (mantém o matiz); `--ink-dim` do eldritch ajustado (4.38→4.6); `arquivo`
   fixa seu `--fail` escuro. Teste-guarda `js/tests/test-theme-contrast.js`. SW `v116→v117`.
+- **STOR-02 (cota cheia silenciosa no IndexedDB):** `storage.classifyWriteError` reconhece
+  `QuotaExceededError` (e códigos legados) e emite `type:"quota"`, que já dispara o aviso
+  "exporte o JSON" da ficha. Antes só o ramo localStorage avisava.
+- **AUD-04 (dados best-effort):** depois da primeira gravação real, `storage.requestPersistence()`
+  pede `navigator.storage.persist()` uma única vez; estado exposto em `storage.persistState`
+  (`granted`/`denied`/`unsupported`). Chrome concede por engajamento/PWA instalado; Safari
+  isenta PWAs na tela inicial. Teste `js/tests/test-storage-persistence.js`. SW `v117→v118`.
 
 ### Adicionado
 
