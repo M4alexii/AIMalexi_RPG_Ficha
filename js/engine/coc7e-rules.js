@@ -649,6 +649,51 @@ window.CoC = window.CoC || {};
     return Math.max(cap.min, Math.min(cap.max, v));
   }
 
+  // ── Política pós-rolagem (CoC 7e) — funções PURAS ────────────────────────
+  // Antes espalhadas em views/orquestrador (Constituição §3): quem decide se
+  // um resultado permite Forçar, Gastar Sorte ou marcar evolução é o engine.
+
+  // Perícias que não recebem marca de evolução por uso.
+  var NO_IMPROVEMENT_SKILLS = { "Mythos de Cthulhu": 1, "Nível de Crédito": 1 };
+
+  /** true se a perícia é de combate (Lutar, Armas de Fogo, Esquivar, Arremessar…). */
+  function isCombatSkill(name) {
+    if (!name || !window.CoCData || typeof window.CoCData.findSkill !== "function") return false;
+    var raw = String(name).trim();
+    var def = window.CoCData.findSkill(raw) || window.CoCData.findSkill(raw.replace(/\s*\(.+\)$/, ""));
+    return !!(def && def.category === "combat");
+  }
+
+  /**
+   * Opções depois de uma rolagem que falhou (regras de Forçar e de Gastar Sorte).
+   * @param {Object} entry - { kind, skillRaw, d100, target, level, met, pushed, luckCost }
+   * @param {number} luck  - Sorte atual do investigador
+   * @returns {{ canSpendLuck:boolean, canPush:boolean, luckCost:number }}
+   */
+  function postRollOptions(entry, luck) {
+    entry = entry || {};
+    var luckCost = entry.luckCost != null
+      ? num(entry.luckCost)
+      : Math.max(0, num(entry.d100) - num(entry.target));
+    var failed = entry.met !== true;
+    var fumble = entry.level === "fumble";
+    var isLuckRoll = entry.skillRaw === "Sorte";
+    var canSpendLuck = !entry.pushed && failed && !fumble && !isLuckRoll &&
+                       entry.kind !== "san-check" && luckCost > 0 && num(luck) >= luckCost;
+    // Não se força combate, Sanidade, Sorte ou dano; Desastre não se força.
+    var canPush = !entry.pushed && entry.kind === "skill" && failed && !fumble &&
+                  !isCombatSkill(entry.skillRaw);
+    return { canSpendLuck: canSpendLuck, canPush: canPush, luckCost: luckCost };
+  }
+
+  /** true se o resultado marca a perícia para evolução (sucesso que cumpriu a dificuldade). */
+  function shouldMarkImprovement(entry, skillName) {
+    if (!entry || entry.met !== true) return false;
+    if (entry.level === "fail" || entry.level === "fumble") return false;
+    var name = skillName || entry.skillRaw;
+    return !(name && NO_IMPROVEMENT_SKILLS[name]);
+  }
+
   window.CoC.rules = {
     calcHP,
     calcMP,
@@ -672,6 +717,9 @@ window.CoC = window.CoC || {};
     isMajorWound,
     computeAttributeBudget,
     clampAttribute,
+    isCombatSkill,
+    postRollOptions,
+    shouldMarkImprovement,
     ATTRIBUTE_POINT_BUDGET: ATTRIBUTE_POINT_BUDGET,
     ATTRIBUTE_POOL: ATTRIBUTE_POOL,
     ATTRIBUTE_CAPS: ATTRIBUTE_CAPS

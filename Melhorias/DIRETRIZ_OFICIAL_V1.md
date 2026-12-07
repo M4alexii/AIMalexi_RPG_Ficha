@@ -294,7 +294,22 @@ AUD-05/AUD-06 (evolução, Forçar/Sorte). Um commit por item.
 - *Atual:* escape nos pontos de `innerHTML` de `dashboard.js`/`combat.js`;
   `test-coc7e-golden.js` e `test-xss-views.js` no runner. SW v115.
 - *Impacto:* fecha o XSS armazenado mais provável (import de JSON compartilhado).
-- *Próxima etapa:* demais itens aprovados, na ordem acima.
+- *AUD-01:* `dice.gradeRoll` calculava o Desastre com o valor cru da perícia; agora usa o
+  alvo da dificuldade (regra do valor exigido). Bloqueia Gastar Sorte/Forçar nesses casos
+  (o painel pós-rolagem já excluía `fumble`). Vetores em `test-coc7e-golden.js`. SW v116.
+- *AUD-03:* tokens de texto `--ink-faded`/`--err`/`--fail` (e `--ink-dim` do eldritch) passam a
+  ≥4.5:1 nos 12 temas × 4 fundos; `test-theme-contrast.js` trava o piso. Fora do escopo e ainda
+  abaixo do alvo: `--accent` como UI (3:1) em arkham/cosmic/agencia e `--on-accent` em
+  lovecraft/miskatonic/sepia/obsidian. SW v117.
+- *STOR-02 + AUD-04:* quota do IDB agora avisa (`classifyWriteError`); `requestPersistence()`
+  pede armazenamento persistente após a 1ª gravação (estado em `storage.persistState`). Sem
+  mudança de schema, chaves ou DB_VERSION. Pendente: mostrar `persistState` no lembrete de backup. SW v118.
+- *AUD-05/AUD-06:* política pós-rolagem extraída para o engine (`postRollOptions`,
+  `shouldMarkImprovement`, `isCombatSkill` em `coc7e-rules.js`, Constituição §3); `rolls.js` e
+  `investigator.js` só consomem. Marca de evolução via executor. SW v119.
+- *Próxima etapa:* decisões pendentes do proprietário — C-03 (modelo de morte/morrendo da 7e),
+  AUD-08 (persistência fora do orquestrador), CDN/SRI do Supabase, aviso Chaosium; Fase 6
+  (viabilidade da Mesa 2.5D/3D, somente leitura).
 
 ---
 

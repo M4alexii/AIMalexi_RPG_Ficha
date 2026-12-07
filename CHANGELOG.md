@@ -16,6 +16,30 @@ Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07
   arma/item e os vitais (cartões, app-bar e faixa móvel); `js/views/combat.js` escapa
   tiros/rodada no card e munição/tiros nos campos do modal. Uma ficha JSON com
   `<img onerror=…>` no ícone executava script ao abrir o resumo. SW `v114→v115`.
+- **AUD-01 (Desastre pelo valor exigido):** `dice.gradeRoll` passa a calcular o
+  Desastre contra o alvo da dificuldade (Metade/Quinto). Ex.: perícia 60 em teste
+  Difícil (alvo 30) com 97 era "falha" e oferecia Gastar Sorte/Forçar; agora é
+  Desastre. Teste Regular inalterado. SW `v115→v116`.
+- **AUD-03 (texto apagado nos temas):** `css/theme.css` sobe `--ink-faded` (texto
+  terciário, usado em 86 regras) e `--err`/`--fail` para ≥ 4.5:1 contra os quatro fundos
+  de cada tema — antes 1.4–3.2:1 em 12/12 temas. Valores calculados clareando/escurecendo
+  a cor original (mantém o matiz); `--ink-dim` do eldritch ajustado (4.38→4.6); `arquivo`
+  fixa seu `--fail` escuro. Teste-guarda `js/tests/test-theme-contrast.js`. SW `v116→v117`.
+- **STOR-02 (cota cheia silenciosa no IndexedDB):** `storage.classifyWriteError` reconhece
+  `QuotaExceededError` (e códigos legados) e emite `type:"quota"`, que já dispara o aviso
+  "exporte o JSON" da ficha. Antes só o ramo localStorage avisava.
+- **AUD-04 (dados best-effort):** depois da primeira gravação real, `storage.requestPersistence()`
+  pede `navigator.storage.persist()` uma única vez; estado exposto em `storage.persistState`
+  (`granted`/`denied`/`unsupported`). Chrome concede por engajamento/PWA instalado; Safari
+  isenta PWAs na tela inicial. Teste `js/tests/test-storage-persistence.js`. SW `v117→v118`.
+- **AUD-05 (evolução indevida):** a perícia só é marcada para evolução quando o teste
+  cumpriu a dificuldade pedida (antes, um Regular num teste Difícil — falha — marcava);
+  Mythos de Cthulhu e Nível de Crédito não evoluem por uso. A marca passa pelo executor.
+- **AUD-06 (Forçar/Sorte fora da regra):** "Forçar" deixa de aparecer em perícias de
+  combate (Lutar, Armas de Fogo, Esquivar…) e "Gastar Sorte" na rolagem de Sorte e no
+  teste de SAN. A política vive no engine (`rules.postRollOptions`,
+  `rules.shouldMarkImprovement`, `rules.isCombatSkill`), não mais na view/orquestrador.
+  Teste `js/tests/test-roll-policy.js`. SW `v118→v119`.
 
 ### Adicionado
 

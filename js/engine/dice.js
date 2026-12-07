@@ -119,7 +119,8 @@ window.CoC = window.CoC || {};
    * @param {number} value      - valor da perícia/atributo
    * @param {string} difficulty - "regular" | "hard" | "extreme"
    * @returns {{ level: string, target: number, met: boolean }}
-   *   level  = tier natural (crit/extreme/hard/regular/fail/fumble)
+   *   level  = tier natural (crit/extreme/hard/regular/fail); "fumble" é
+   *            calculado contra o alvo da dificuldade, não o valor cru
    *   target = alvo numérico ajustado pela dificuldade
    *   met    = true se o tier natural satisfaz a dificuldade exigida
    */
@@ -127,7 +128,10 @@ window.CoC = window.CoC || {};
     if (difficulty == null) difficulty = "regular";
     const target = difficulty === "hard"    ? half(value)  :
                    difficulty === "extreme" ? fifth(value) : value;
-    const level = classifyRoll(d100, value);
+    let level = classifyRoll(d100, value);
+    // Desastre usa o valor EXIGIDO (CoC 7e): num teste Difícil/Extremo o alvo
+    // cai para Metade/Quinto e, se ficar abaixo de 50, 96–100 vira Desastre.
+    if (d100 !== 1 && d100 >= (target < 50 ? 96 : 100)) level = "fumble";
     const met   = meetsDifficulty(difficulty, level);
     return { level, target, met };
   }
