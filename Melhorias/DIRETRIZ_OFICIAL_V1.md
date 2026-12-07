@@ -282,6 +282,20 @@ manter listas paralelas à mão**.
   varredura XSS crítica (V-01/V-03/F06/CMP-V1). Depois, P2: extrair `rollAllAttributes()` do
   orquestrador para o engine.
 
+### 2026-12-07 — Sessão 8 (Q — auditoria de reativação, Fases 3–4)
+
+Fase **Q**. Retomada após 167 dias parado (último commit 2026-06-23). Auditoria somente
+leitura (relatórios GATE 0/1 fora do repo) aprovou: testes-ouro + correções V-01/V-03,
+AUD-01 (Desastre por dificuldade), AUD-03 (contraste), STOR-02 + AUD-04 (quota/persist),
+AUD-05/AUD-06 (evolução, Forçar/Sorte). Um commit por item.
+
+- *Anterior:* ficha importada com HTML no ícone da arma executava script no resumo
+  (V-01) e no arsenal (V-03); sem testes-ouro de regras.
+- *Atual:* escape nos pontos de `innerHTML` de `dashboard.js`/`combat.js`;
+  `test-coc7e-golden.js` e `test-xss-views.js` no runner. SW v115.
+- *Impacto:* fecha o XSS armazenado mais provável (import de JSON compartilhado).
+- *Próxima etapa:* demais itens aprovados, na ordem acima.
+
 ---
 
 ## §9. Critérios de sucesso (da diretriz)

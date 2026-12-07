@@ -31,7 +31,7 @@ window.CoC.views = window.CoC.views || {};
   };
 
   function _vitalCard(label, cur, max, cls) {
-    var frac = (max != null) ? (cur + '<span class="ed-vital-max">/' + max + '</span>') : cur;
+    var frac = (max != null) ? (_esc(cur) + '<span class="ed-vital-max">/' + _esc(max) + '</span>') : _esc(cur);
     var pct = (max && max > 0) ? Math.max(0, Math.min(100, (cur / max) * 100)) : 100;
     // 6B: faixa de cor por % apenas para PV e SAN (PM/Sorte mantêm o acento).
     var band = '';
@@ -85,8 +85,8 @@ window.CoC.views = window.CoC.views || {};
         var low = (pct <= 25 && max > 0) ? ' low' : '';
         return '<div class="iab-stat ' + s.key + low + '">' +
           '<span class="iab-stat-label">' + s.label + '</span>' +
-          '<span class="iab-stat-value">' + cur +
-            '<span class="iab-stat-max">/' + max + '</span>' +
+          '<span class="iab-stat-value">' + _esc(cur) +
+            '<span class="iab-stat-max">/' + _esc(max) + '</span>' +
           '</span>' +
         '</div>';
       }).join('');
@@ -110,7 +110,7 @@ window.CoC.views = window.CoC.views || {};
       var cls  = key.toLowerCase();
       return '<div class="mvs-pill ' + cls + low + '">' +
         '<span class="mvs-label">' + abbr + '</span>' +
-        '<span class="mvs-value">' + cur + '<span class="mvs-max">/' + max + '</span></span>' +
+        '<span class="mvs-value">' + _esc(cur) + '<span class="mvs-max">/' + _esc(max) + '</span></span>' +
         '<div class="mvs-track"><div class="mvs-fill" style="width:' + pct + '%"></div></div>' +
       '</div>';
     });
@@ -180,13 +180,13 @@ window.CoC.views = window.CoC.views || {};
     // ── Equipamento principal (armas + slots equipados) ──
     var equip = [];
     (Array.isArray(c.weapons) ? c.weapons : []).slice(0, 4).forEach(function (w) {
-      if (w && w.name) equip.push((w.icon ? w.icon + ' ' : '⚔ ') + _esc(w.name));
+      if (w && w.name) equip.push((w.icon ? _esc(w.icon) + ' ' : '⚔ ') + _esc(w.name));
     });
     var slots = c.bodySlots || {};
     Object.keys(slots).forEach(function (sid) {
       var v = slots[sid];
       var items = v == null ? [] : (Array.isArray(v) ? v : [v]);
-      items.forEach(function (it) { if (it && it.name && equip.length < 8) equip.push((it.icon ? it.icon + ' ' : '🎒 ') + _esc(it.name)); });
+      items.forEach(function (it) { if (it && it.name && equip.length < 8) equip.push((it.icon ? _esc(it.icon) + ' ' : '🎒 ') + _esc(it.name)); });
     });
     var equipBlock = '<div class="ed-block"><div class="ed-block-title">Equipamento Principal</div>' +
       (equip.length

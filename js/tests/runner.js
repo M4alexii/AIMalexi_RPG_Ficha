@@ -135,6 +135,8 @@ load('js/tests/test-campaign-sync.js');
 load('js/tests/test-keeper-dashboard.js');
 load('js/tests/test-minimd.js');
 load('js/tests/test-keeper-notes.js');
+load('js/tests/test-coc7e-golden.js');
+load('js/tests/test-xss-views.js');
 const elapsed = Date.now() - t0;
 
 // ── Relatório final ───────────────────────────────────────────────────────
