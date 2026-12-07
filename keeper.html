@@ -109,9 +109,7 @@
     <button class="keeper-tab" data-ktab="npcs" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ico-mascaras"></use></svg> NPCs</button>
     <button class="keeper-tab" data-ktab="encontro" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ico-espadas"></use></svg> Encontro</button>
     <button class="keeper-tab" data-ktab="timeline" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ico-pergaminho"></use></svg> Timeline</button>
-    <button class="keeper-tab" data-ktab="lore" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ico-mapa"></use></svg> Lore</button>
     <button class="keeper-tab" data-ktab="diario" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ico-diario"></use></svg> Diário</button>
-    <button class="keeper-tab" data-ktab="notas" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ico-lapis"></use></svg> Notas Avançadas</button>
   </nav>
 
   <!-- ═══ T1 · INVESTIGADORES ═══ -->
@@ -304,27 +302,10 @@
 
   </section><!-- /T5 Timeline -->
 
-  <!-- ═══ T6 · LORE DA CAMPANHA ═══ -->
-  <section class="ktab-panel" data-ktab="lore">
-    <div class="lore-head">
-      <p class="ktab-hint">Wiki interna do Guardião — salva localmente neste dispositivo.</p>
-      <button id="btn-load-standard-pack" class="btn-primary btn-sm" type="button"
-        title="Carrega criaturas clássicas do Mythos no Bestiário + uma estrutura inicial de campanha (Lore e Diário) para editar."><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ico-mochila"></use></svg> Carregar Pacote Padrão</button>
-    </div>
-    <div class="lore-grid">
-      <div class="lore-card"><label for="lore-faccoes">Facções</label><textarea id="lore-faccoes" placeholder="Organizações, cultos, grupos..."></textarea></div>
-      <div class="lore-card"><label for="lore-misterios">Mistérios</label><textarea id="lore-misterios" placeholder="Enigmas, ameaças, verdades ocultas..."></textarea></div>
-      <div class="lore-card"><label for="lore-locais">Locais</label><textarea id="lore-locais" placeholder="Lugares importantes..."></textarea></div>
-      <div class="lore-card"><label for="lore-pistas">Pistas</label><textarea id="lore-pistas" placeholder="Evidências, handouts, conexões..."></textarea></div>
-      <div class="lore-card"><label for="lore-personagens">Personagens</label><textarea id="lore-personagens" placeholder="NPCs importantes da trama..."></textarea></div>
-      <div class="lore-card"><label for="lore-cronologia">Cronologia</label><textarea id="lore-cronologia" placeholder="Linha do tempo da campanha..."></textarea></div>
-    </div>
-  </section>
-
   <!-- ═══ T7 · DIÁRIO DO MESTRE (avançado — tópicos estruturados) ═══ -->
   <section class="ktab-panel" data-ktab="diario">
     <div class="journal-toolbar">
-      <p class="ktab-hint journal-toolbar-hint">Diário estruturado — Markdown (#, **, listas), <b>[[ligações]]</b> entre tópicos e backlinks. Salvo localmente.</p>
+      <p class="ktab-hint journal-toolbar-hint">Caderno do Guardião: lore, sessões, NPCs, pistas e notas num só lugar. Markdown (#, **, listas), <b>[[ligações]]</b> entre tópicos e backlinks. Salvo neste dispositivo.</p>
       <input type="search" id="journal-search" class="journal-search" placeholder="🔍 Buscar no diário…" aria-label="Buscar tópicos por título, conteúdo ou pasta" />
       <select id="journal-filter" class="journal-filter" aria-label="Filtrar por categoria">
         <option value="all">Todas as categorias</option>
@@ -338,20 +319,10 @@
         <option value="observacao">Observações</option>
       </select>
       <button id="btn-add-journal-topic" class="btn-primary btn-sm" type="button">+ Novo Tópico</button>
+      <button id="btn-load-standard-pack" class="btn-ghost btn-sm" type="button"
+        title="Carrega criaturas clássicas do Mythos no Bestiário + tópicos-modelo de campanha (Lore e Sessão) no Diário."><svg class="icon" aria-hidden="true"><use href="assets/icons/sprite.svg#ico-mochila"></use></svg> Pacote Padrão</button>
     </div>
     <div id="journal-topics" class="journal-topics"></div>
-  </section>
-
-  <!-- ═══ T8 · NOTAS AVANÇADAS (Phase B) — Editor com wikilinks e backlinks ═══ -->
-  <section class="ktab-panel" data-ktab="notas">
-    <!-- Painel esquerdo: Lista de notas com busca -->
-    <div id="keeper-notes-list">
-      <!-- Preenchido pelo keeper-notes-ui.js -->
-    </div>
-    <!-- Painel direito: Editor e preview -->
-    <div id="keeper-notes-editor">
-      <!-- Preenchido pelo keeper-notes-ui.js -->
-    </div>
   </section>
 
   <!-- Modal: Gerenciar Campanha -->
@@ -406,8 +377,6 @@
 <script src="js/settings.js"></script>
 <script src="js/shared/ambient-fx.js"></script>
 <script src="js/keeper-tour.js"></script>
-<script src="js/keeper-notes-advanced.js"></script>
-<script src="js/keeper-notes-ui.js"></script>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
      CAMPANHA
@@ -435,7 +404,7 @@
 <script src="js/views/chat.js"></script>
 <script src="js/campaign/keeper-dashboard.js"></script>
 <script src="js/keeper-tabs.js"></script>
-<script src="js/keeper-notes.js"></script>
+<script src="js/keeper-notebook-merge.js"></script>
 <script src="js/keeper-journal.js"></script>
 <script src="js/keeper-standard-pack.js"></script>
 <script src="js/keeper-dashboard-summary.js"></script>

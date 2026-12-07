@@ -8,7 +8,7 @@
    - Uma ESTRUTURA inicial de campanha (Lore + tópicos-modelo no Diário) — apenas
      prompts/esqueleto genéricos, para o Mestre preencher e editar.
 
-   Idempotente: só preenche campos de Lore vazios e só adiciona tópicos-modelo que
+   Idempotente: só adiciona tópicos de Lore e tópicos-modelo (no Diário) que
    ainda não existem — nunca sobrescreve o que o Mestre escreveu.
 
    Expõe: window.CoC.keeperStandardPack = { init, loadPack }
@@ -18,7 +18,6 @@
   'use strict';
 
   var PREFIX      = 'aimalexi-rpg/';
-  var LORE_KEY    = 'keeper-lore';
   var JOURNAL_KEY = 'keeper-journal-topics';
   var FLAG_KEY    = 'standard-pack-loaded';
 
@@ -56,21 +55,15 @@
     { category: 'pista',    title: 'Pista — modelo',            content: 'O que é:\nOnde é encontrada:\nLeva a:' }
   ];
 
-  // Preenche apenas campos de Lore vazios; atualiza o DOM se a textarea existir.
+  // Caderno único: a estrutura de Lore entra como tópicos "Lore — …" no Diário
+  // (pasta Lore). Só adiciona o que falta — nunca sobrescreve o que foi escrito.
   function _applyLore() {
-    var lore = _get(LORE_KEY, {}) || {};
-    var changed = false;
-    Object.keys(LORE_TEMPLATE).forEach(function (k) {
-      var cur = lore[k];
-      if (cur == null || String(cur).trim() === '') {
-        lore[k] = LORE_TEMPLATE[k];
-        changed = true;
-        var el = document.getElementById('lore-' + k);
-        if (el) el.value = lore[k];
-      }
-    });
-    if (changed) _set(LORE_KEY, lore);
-    return changed;
+    var M = window.CoC && window.CoC.keeperNotebookMerge;
+    if (!M) return 0;
+    var topics = _get(JOURNAL_KEY, []) || [];
+    var r = M.mergeLegacy(topics, LORE_TEMPLATE, null, { uuid: _uuid, today: new Date().toISOString().slice(0, 10) });
+    if (r.added) _set(JOURNAL_KEY, r.topics);
+    return r.added;
   }
 
   // Adiciona só os tópicos-modelo que ainda não existem (compara por título).
@@ -98,14 +91,17 @@
 
   function loadPack() {
     var creatures = (window.CoCData && window.CoCData.bestiary) ? window.CoCData.bestiary.length : 0;
-    var loreChanged = _applyLore();
+    var loreAdded = _applyLore();
     var added = _applyJournal();
+    if (loreAdded && window.CoC && window.CoC.keeperJournal && window.CoC.keeperJournal.render) {
+      window.CoC.keeperJournal.render();
+    }
     _set(FLAG_KEY, true);
 
     var parts = [creatures + ' criaturas no Bestiário'];
-    if (loreChanged) parts.push('estrutura de Lore preenchida');
-    if (added)       parts.push(added + ' tópicos-modelo no Diário');
-    if (parts.length === 1) parts.push('Lore/Diário já tinham conteúdo (preservado)');
+    if (loreAdded) parts.push(loreAdded + ' tópicos de Lore no Diário');
+    if (added)     parts.push(added + ' tópicos-modelo no Diário');
+    if (parts.length === 1) parts.push('o Diário já tinha esses tópicos (preservado)');
     _toast('🧰 Pacote Padrão — ' + parts.join(' · '), { type: 'success', duration: 4200 });
   }
 

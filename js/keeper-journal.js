@@ -50,10 +50,31 @@
     return 'j-' + Date.now().toString(36);
   }
 
+  // Caderno único (1x): Lore e Notas Avançadas viram tópicos do Diário.
+  // As chaves antigas ficam intactas (só deixam de ser exibidas).
+  function _mergeLegacyOnce(topics) {
+    var M = window.CoC && window.CoC.keeperNotebookMerge;
+    if (!M) return topics;
+    try { if (localStorage.getItem(PREFIX + M.FLAG_KEY)) return topics; } catch (e) { return topics; }
+    var lore = null, notes = null;
+    try { lore  = JSON.parse(localStorage.getItem(PREFIX + 'keeper-lore') || 'null'); } catch (e) {}
+    try { notes = JSON.parse(localStorage.getItem(PREFIX + 'keeper-notes-v1') || 'null'); } catch (e) {}
+    var r = M.mergeLegacy(topics, lore, notes, { uuid: _uuid, today: new Date().toISOString().slice(0, 10) });
+    if (r.added) _save(r.topics);
+    try { localStorage.setItem(PREFIX + M.FLAG_KEY, JSON.stringify({ at: Date.now(), fromLore: r.fromLore, fromNotes: r.fromNotes })); } catch (e) {}
+    if (r.added) {
+      setTimeout(function () {
+        var ui = window.CoC && window.CoC.ui;
+        if (ui && ui.toast) ui.toast('📖 Caderno único: ' + r.added + ' anotação(ões) da Lore/Notas agora estão no Diário.', { type: 'info', duration: 5000 });
+      }, 600);
+    }
+    return r.topics;
+  }
+
   // Migração one-time do diário antigo (texto livre) → tópico de Observações.
   function _getTopics() {
     var topics = _load();
-    if (topics != null) return topics;
+    if (topics != null) return _mergeLegacyOnce(topics);
     topics = [];
     try {
       var oldRaw = localStorage.getItem(PREFIX + 'keeper-journal');
@@ -67,7 +88,7 @@
       }
     } catch (e) {}
     _save(topics);
-    return topics;
+    return _mergeLegacyOnce(topics);
   }
 
   function _catMeta(id) {
@@ -260,16 +281,16 @@
   }
 
   // ── Edição (modal) ──────────────────────────────────────────────────────────
-  function _openEditor(topic) {
+  function _openEditor(topic, preset) {
     var ui = window.CoC && window.CoC.ui;
     if (!ui || !ui.modal) { _openEditorFallback(topic); return; }
     var mp = window.CoC && window.CoC.mediaPicker;
     var store = window.CoC && window.CoC.storage;
     var isNew = !topic;
-    var t = topic || {
+    var t = topic || Object.assign({
       id: _uuid(), category: 'sessao', title: '', content: '', folder: '',
       date: new Date().toISOString().slice(0, 10), order: 0, images: []
-    };
+    }, preset || {});
 
     // Trabalha numa cópia das imagens: confirma no Salvar, descarta no Cancelar.
     var origImages = Array.isArray(t.images) ? t.images.slice() : [];
@@ -481,5 +502,17 @@
   else init();
 
   window.CoC = window.CoC || {};
-  window.CoC.keeperJournal = { init: init, render: render };
+  // Atalho 📝 do card do investigador: abre o tópico com esse título ou cria um
+  // novo (categoria Observações, pasta "Investigadores").
+  function openOrCreateByTitle(title) {
+    title = String(title || '').trim();
+    if (!title) return;
+    var tabBtn = document.querySelector('.keeper-tab[data-ktab="diario"]');
+    if (tabBtn) tabBtn.click();
+    var t = _getTopics().find(function (x) { return (x.title || '').trim() === title; });
+    if (t) { _openEditor(t); return; }
+    _openEditor(null, { title: title, folder: 'Investigadores', category: 'observacao' });
+  }
+
+  window.CoC.keeperJournal = { init: init, render: render, openOrCreateByTitle: openOrCreateByTitle };
 })();

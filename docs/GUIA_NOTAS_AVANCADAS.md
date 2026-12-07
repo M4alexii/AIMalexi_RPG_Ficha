@@ -1,5 +1,12 @@
 # Guia do Usuário — Notas Avançadas do Guardião
 
+> **Descontinuado em 2026-12-07.** Lore, Diário e Notas Avançadas foram juntados num
+> caderno único: a aba **Diário** do `keeper.html`. Na primeira abertura, as notas
+> salvas aqui (`aimalexi-rpg/keeper-notes-v1`) e os 6 campos da Lore
+> (`aimalexi-rpg/keeper-lore`) viram tópicos do Diário (pastas, datas, tags e
+> [[ligações]] preservadas; a lixeira não é trazida). As chaves antigas não são
+> apagadas. Este guia fica como registro histórico.
+
 O sistema de notas da aba **📝 Notas Avançadas** (em `keeper.html`) é um
 caderno estilo Obsidian/Notion para o Mestre: wikilinks, backlinks, busca com
 operadores, pastas, timeline, lixeira, versionamento e campos customizados.

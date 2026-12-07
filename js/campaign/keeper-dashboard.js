@@ -573,8 +573,9 @@ window.CoC.campaign = window.CoC.campaign || {};
       var note = e.target.closest('[data-inv-note]');
       if (note) {
         e.preventDefault();
-        var ui = window.CoC && window.CoC.keeperNotesUI;
-        if (ui && ui.openOrCreateByTitle) ui.openOrCreateByTitle(note.getAttribute('data-inv-note'));
+        // Caderno único: o 📝 abre/cria o tópico do investigador no Diário.
+        var kj = window.CoC && window.CoC.keeperJournal;
+        if (kj && kj.openOrCreateByTitle) kj.openOrCreateByTitle(note.getAttribute('data-inv-note'));
         return;
       }
       var act = e.target.closest('[data-inv-action]');

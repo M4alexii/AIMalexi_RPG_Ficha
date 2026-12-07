@@ -56,7 +56,8 @@ fluxos continuam em evolução.
 - **Exportação de sessão** pela ficha do investigador, com trace/eventos da
   sessão.
 - **Ferramenta do Guardião** em `keeper.html`, com NPCs/criaturas, biblioteca
-  local, encontro, timeline/log, Lore, diário e visão de campanha em abas.
+  local, encontro, timeline/log, diário único (lore, sessões, NPCs, pistas) e
+  visão de campanha em abas.
 - **Exportação e importação JSON da biblioteca do Guardião**.
 - **Guia do Iniciante** em `guia-iniciante.html` e `GUIA-INICIANTE.md`.
 - **Compêndio de referência** em `compendium.html`, com busca e seções resumidas.
