@@ -32,6 +32,14 @@ Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07
   pede `navigator.storage.persist()` uma única vez; estado exposto em `storage.persistState`
   (`granted`/`denied`/`unsupported`). Chrome concede por engajamento/PWA instalado; Safari
   isenta PWAs na tela inicial. Teste `js/tests/test-storage-persistence.js`. SW `v117→v118`.
+- **AUD-05 (evolução indevida):** a perícia só é marcada para evolução quando o teste
+  cumpriu a dificuldade pedida (antes, um Regular num teste Difícil — falha — marcava);
+  Mythos de Cthulhu e Nível de Crédito não evoluem por uso. A marca passa pelo executor.
+- **AUD-06 (Forçar/Sorte fora da regra):** "Forçar" deixa de aparecer em perícias de
+  combate (Lutar, Armas de Fogo, Esquivar…) e "Gastar Sorte" na rolagem de Sorte e no
+  teste de SAN. A política vive no engine (`rules.postRollOptions`,
+  `rules.shouldMarkImprovement`, `rules.isCombatSkill`), não mais na view/orquestrador.
+  Teste `js/tests/test-roll-policy.js`. SW `v118→v119`.
 
 ### Adicionado
 

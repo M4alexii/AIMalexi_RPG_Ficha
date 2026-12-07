@@ -173,29 +173,12 @@ window.CoC.views = window.CoC.views || {};
 
     const c        = cocStore.getState().character;
     const luck     = Number(c?.attributes?.Sorte?.value) || 0;
-    // luckCost vem do snapshot de roll-time — sem recomputar com estado atual
-    const luckCost = entry.luckCost != null
-      ? entry.luckCost
-      : Math.max(0, entry.d100 - (Number(entry.target) || 0));
-
-    // met=false significa que a dificuldade exigida não foi atingida (inclui
-    // Regular que falha num teste Difícil). Fumble nunca permite gastar/forçar.
-    const failed = entry.met === false || entry.met == null
-      ? true
-      : (entry.level === "fail" || entry.level === "fumble");
-
-    const canSpendLuck =
-      !entry.pushed
-      && failed
-      && entry.level !== "fumble"
-      && luckCost > 0
-      && luck >= luckCost;
-
-    const canPush =
-      !entry.pushed
-      && entry.kind === "skill"
-      && failed
-      && entry.level !== "fumble";
+    // Regras de Forçar / Gastar Sorte vivem no engine (coc7e-rules.postRollOptions):
+    // luckCost vem do snapshot de roll-time; Desastre, combate, Sorte e SAN bloqueiam.
+    const opts         = window.CoC.rules.postRollOptions(entry, luck);
+    const luckCost     = opts.luckCost;
+    const canSpendLuck = opts.canSpendLuck;
+    const canPush      = opts.canPush;
 
     if (!canSpendLuck && !canPush) return;
 

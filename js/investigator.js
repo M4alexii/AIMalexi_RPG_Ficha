@@ -126,10 +126,10 @@
         difficulty: state.rollMods.difficulty,
         bp: state.rollMods.bp
       });
-      // Auto-marcar perícia para evolução quando há sucesso natural (CoC 7e p.44)
-      // Qualquer nível de sucesso (regular, hard, extreme, crit) — não apenas "met"
-      if (entry && entry.level && entry.level !== 'fail' && entry.level !== 'fumble') {
-        cocStore.dispatch({ type: 'MARK_SKILL_IMPROVEMENT', payload: { name: data.name, marked: true } });
+      // Auto-marcar perícia para evolução só quando o teste foi um SUCESSO na
+      // dificuldade pedida (regra no engine: rules.shouldMarkImprovement).
+      if (rules.shouldMarkImprovement(entry, data.name)) {
+        window.CoC.core.executor.execute({ type: 'MARK_SKILL_IMPROVEMENT', payload: { name: data.name, marked: true } });
       }
     });
     window.CoC.bus.subscribe("roll:badge-inc", function () {

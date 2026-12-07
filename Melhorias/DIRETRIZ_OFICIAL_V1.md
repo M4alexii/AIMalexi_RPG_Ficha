@@ -304,7 +304,12 @@ AUD-05/AUD-06 (evolução, Forçar/Sorte). Um commit por item.
 - *STOR-02 + AUD-04:* quota do IDB agora avisa (`classifyWriteError`); `requestPersistence()`
   pede armazenamento persistente após a 1ª gravação (estado em `storage.persistState`). Sem
   mudança de schema, chaves ou DB_VERSION. Pendente: mostrar `persistState` no lembrete de backup. SW v118.
-- *Próxima etapa:* demais itens aprovados, na ordem acima.
+- *AUD-05/AUD-06:* política pós-rolagem extraída para o engine (`postRollOptions`,
+  `shouldMarkImprovement`, `isCombatSkill` em `coc7e-rules.js`, Constituição §3); `rolls.js` e
+  `investigator.js` só consomem. Marca de evolução via executor. SW v119.
+- *Próxima etapa:* decisões pendentes do proprietário — C-03 (modelo de morte/morrendo da 7e),
+  AUD-08 (persistência fora do orquestrador), CDN/SRI do Supabase, aviso Chaosium; Fase 6
+  (viabilidade da Mesa 2.5D/3D, somente leitura).
 
 ---
 
