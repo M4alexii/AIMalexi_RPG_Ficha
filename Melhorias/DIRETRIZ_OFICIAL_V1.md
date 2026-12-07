@@ -294,6 +294,9 @@ AUD-05/AUD-06 (evolução, Forçar/Sorte). Um commit por item.
 - *Atual:* escape nos pontos de `innerHTML` de `dashboard.js`/`combat.js`;
   `test-coc7e-golden.js` e `test-xss-views.js` no runner. SW v115.
 - *Impacto:* fecha o XSS armazenado mais provável (import de JSON compartilhado).
+- *AUD-01:* `dice.gradeRoll` calculava o Desastre com o valor cru da perícia; agora usa o
+  alvo da dificuldade (regra do valor exigido). Bloqueia Gastar Sorte/Forçar nesses casos
+  (o painel pós-rolagem já excluía `fumble`). Vetores em `test-coc7e-golden.js`. SW v116.
 - *Próxima etapa:* demais itens aprovados, na ordem acima.
 
 ---

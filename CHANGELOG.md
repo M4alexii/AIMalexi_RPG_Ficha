@@ -16,6 +16,10 @@ Retomada após 167 dias parado. Achados reproduzidos na auditoria de 2026-12-07
   arma/item e os vitais (cartões, app-bar e faixa móvel); `js/views/combat.js` escapa
   tiros/rodada no card e munição/tiros nos campos do modal. Uma ficha JSON com
   `<img onerror=…>` no ícone executava script ao abrir o resumo. SW `v114→v115`.
+- **AUD-01 (Desastre pelo valor exigido):** `dice.gradeRoll` passa a calcular o
+  Desastre contra o alvo da dificuldade (Metade/Quinto). Ex.: perícia 60 em teste
+  Difícil (alvo 30) com 97 era "falha" e oferecia Gastar Sorte/Forçar; agora é
+  Desastre. Teste Regular inalterado. SW `v115→v116`.
 
 ### Adicionado
 

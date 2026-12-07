@@ -84,4 +84,18 @@
   assertEq(D.classifyRoll(96, 49), 'fumble', 'Perícia 49: 96 é Desastre');
   assertEq(D.classifyRoll(96, 50), 'fail', 'Perícia 50: 96 é só falha');
   assertEq(D.classifyRoll(100, 50), 'fumble', 'Perícia 50: 100 é Desastre');
+
+  // ── Desastre pelo valor EXIGIDO (AUD-01) ───────────────────────────────────
+  // Regra: o Desastre usa o valor necessário para o sucesso. Num teste Difícil
+  // ou Extremo esse valor cai (Metade/Quinto) e a faixa 96–100 passa a valer.
+  group('Desastre pelo valor exigido — testes Difícil/Extremo (AUD-01)');
+
+  assertEq(D.gradeRoll(97, 60, 'hard').level, 'fumble', 'Perícia 60, Difícil (alvo 30): 97 é Desastre');
+  assertEq(D.gradeRoll(96, 80, 'extreme').level, 'fumble', 'Perícia 80, Extremo (alvo 16): 96 é Desastre');
+  assertEq(D.gradeRoll(99, 99, 'hard').level, 'fumble', 'Perícia 99, Difícil (alvo 49): 99 é Desastre');
+  assert(D.gradeRoll(96, 100, 'hard').level !== 'fumble', 'Perícia 100, Difícil (alvo 50): 96 não é Desastre');
+  assertEq(D.gradeRoll(100, 100, 'hard').level, 'fumble', 'Perícia 100, Difícil (alvo 50): 100 é Desastre');
+  assertEq(D.gradeRoll(97, 60, 'regular').level, 'fail', 'Perícia 60, Regular: 97 continua só falha');
+  assertEq(D.gradeRoll(1, 60, 'extreme').level, 'crit', '01 é crítico em qualquer dificuldade');
+  assertEq(D.gradeRoll(97, 60, 'hard').met, false, 'Desastre nunca satisfaz a dificuldade');
 })();
