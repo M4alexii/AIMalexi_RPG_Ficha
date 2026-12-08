@@ -123,8 +123,53 @@ window.CoC = window.CoC || {};
     return { topics: out, added: fromLore + fromNotes, fromLore: fromLore, fromNotes: fromNotes };
   }
 
+  var CATS = ['sessao', 'npc', 'local', 'misterio', 'pista', 'evento', 'cronologia', 'observacao'];
+
+  /**
+   * Importa tópicos do Diário vindos de um JSON exportado (backup/outro aparelho).
+   * Nunca sobrescreve: tópico com o mesmo id ou o mesmo título já existente é
+   * ignorado. Campos são coeridos para string/número (arquivo pode vir editado).
+   * @returns {{ topics: Array, added: number, skipped: number }}
+   */
+  function mergeJournalImport(topics, incoming, env) {
+    env = env || {};
+    var uuid = env.uuid || function () { return 'm-' + Date.now().toString(36); };
+    var today = env.today || '1970-01-01';
+    var out = Array.isArray(topics) ? topics.slice() : [];
+    var ids = {}, titles = {};
+    out.forEach(function (t) {
+      if (!t) return;
+      ids[String(t.id)] = true;
+      titles[String(t.title || '').trim().toLowerCase()] = true;
+    });
+    var added = 0, skipped = 0;
+    (Array.isArray(incoming) ? incoming : []).forEach(function (t) {
+      if (!t || typeof t !== 'object') { skipped++; return; }
+      var title = String(t.title || '').trim().slice(0, 200);
+      var key = title.toLowerCase();
+      if (!title || (t.id != null && ids[String(t.id)]) || titles[key]) { skipped++; return; }
+      var id = (t.id != null && String(t.id).length < 80) ? String(t.id) : uuid();
+      ids[id] = true; titles[key] = true;
+      out.push({
+        id: id,
+        category: CATS.indexOf(t.category) >= 0 ? t.category : 'observacao',
+        title: title,
+        content: String(t.content == null ? '' : t.content),
+        folder: String(t.folder || '').slice(0, 200),
+        date: (typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date)) ? t.date : today,
+        order: Number(t.order) || 0,
+        // Imagens ficam no aparelho de origem (blobs não vão no JSON): referências
+        // são descartadas para não criar miniaturas vazias.
+        images: []
+      });
+      added++;
+    });
+    return { topics: out, added: added, skipped: skipped };
+  }
+
   window.CoC.keeperNotebookMerge = Object.freeze({
     mergeLegacy: mergeLegacy,
+    mergeJournalImport: mergeJournalImport,
     LORE_MAP: LORE_MAP,
     FLAG_KEY: FLAG_KEY
   });

@@ -514,5 +514,18 @@
     _openEditor(null, { title: title, folder: 'Investigadores', category: 'observacao' });
   }
 
-  window.CoC.keeperJournal = { init: init, render: render, openOrCreateByTitle: openOrCreateByTitle };
+  // Backup (Exportar/Importar do Guardião): lista e importação sem sobrescrever.
+  function getTopics() { return _getTopics().slice(); }
+  function importTopics(list) {
+    var M = window.CoC && window.CoC.keeperNotebookMerge;
+    if (!M || !M.mergeJournalImport) return { added: 0, skipped: 0 };
+    var r = M.mergeJournalImport(_getTopics(), list, { uuid: _uuid, today: new Date().toISOString().slice(0, 10) });
+    if (r.added) { _save(r.topics); render(); }
+    return { added: r.added, skipped: r.skipped };
+  }
+
+  window.CoC.keeperJournal = {
+    init: init, render: render, openOrCreateByTitle: openOrCreateByTitle,
+    getTopics: getTopics, importTopics: importTopics
+  };
 })();

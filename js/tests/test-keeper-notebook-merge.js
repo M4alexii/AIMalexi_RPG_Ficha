@@ -61,4 +61,30 @@
 
   // Mapa cobre os 6 campos da antiga aba Lore
   assertEq(Object.keys(M.LORE_MAP).length, 6, 'LORE_MAP cobre os 6 campos');
+  // Backup: importar tópicos do Diário de um JSON exportado
+  group('Diário no backup do Guardião (Exportar/Importar)');
+  var base = [{ id: 'x1', category: 'pista', title: 'Carta', content: 'a', date: '2026-01-01', order: 0, images: ['blob1'] }];
+  var inc = [
+    { id: 'x1', title: 'Outro título, mesmo id', content: 'NÃO deve sobrescrever' },
+    { id: 'y2', title: 'carta', content: 'mesmo título' },
+    { id: 'z3', title: 'Mansão', category: 'local', folder: 'Ato 1', content: 'texto', date: '2026-02-03', order: 2, images: ['blobX'] },
+    { title: 'Sem id', category: 'inexistente', content: 5, date: 'ontem' },
+    null, 'lixo', { title: '   ' }
+  ];
+  var ji = M.mergeJournalImport(base, inc, env);
+  assertEq(ji.added, 2, 'adiciona só tópicos novos');
+  assertEq(ji.skipped, 5, 'ignora id/título repetidos e entradas inválidas');
+  assertEq(ji.topics[0].content, 'a', 'tópico existente não é sobrescrito');
+  assertEq(ji.topics[0].images.length, 1, 'imagens do tópico local preservadas');
+  var mansao = ji.topics.filter(function (t) { return t.title === 'Mansão'; })[0];
+  assertEq(mansao.folder, 'Ato 1', 'pasta importada');
+  assertEq(mansao.date, '2026-02-03', 'data importada');
+  assertEq(mansao.images.length, 0, 'referências de imagem de outro aparelho são descartadas');
+  var semId = ji.topics.filter(function (t) { return t.title === 'Sem id'; })[0];
+  assertEq(semId.category, 'observacao', 'categoria desconhecida → Observações');
+  assertEq(semId.content, '5', 'conteúdo coerido para texto');
+  assertEq(semId.date, '2026-12-07', 'data inválida → hoje');
+  assert(!!semId.id, 'recebe id novo');
+  assertEq(base.length, 1, 'não muta a lista original');
+  assertEq(M.mergeJournalImport(ji.topics, inc, env).added, 0, 'reimportar o mesmo arquivo não duplica');
 })();
