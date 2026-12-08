@@ -2075,11 +2075,27 @@ body[data-difficulty="extreme"] .skill-frac-sep {
   .skills-list { grid-template-columns: 1fr; }
   .weapons-list { grid-template-columns: 1fr; }
 
+  /* J5: no celular o dado é o alvo principal (coluna da direita, 2 linhas de
+     altura) e a marca de evolução fica pequena ao lado do valor. Antes a marca
+     (○) ocupava ~250 px numa linha própria e o dado 56 px: toque errado marcava
+     evolução, e cada perícia tinha ~117 px de altura. */
   .skill-row {
     grid-template-columns: 1fr auto auto;
-    row-gap: 0.25rem;
+    grid-template-areas:
+      "name name roll"
+      "frac input roll";
+    column-gap: 0.4rem;
+    row-gap: 0.2rem;
   }
-  .skill-row .skill-frac { grid-column: 1 / -1; text-align: left; }
+  .skill-row .skill-name  { grid-area: name; }
+  .skill-row .skill-frac  { grid-area: frac; text-align: left; display: flex; align-items: center; gap: 0.5rem; }
+  .skill-row .skill-input { grid-area: input; }
+  .skill-row .skill-roll  { grid-area: roll; align-self: stretch; min-width: 52px; }
+  .skill-row .skill-mark  {
+    grid-area: frac; justify-self: end;
+    min-width: 32px; min-height: 32px; padding: 0 0.35rem; font-size: 0.85rem;
+  }
+  .skill-row .skill-enc-panel { grid-column: 1 / -1; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
