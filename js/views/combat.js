@@ -52,6 +52,41 @@ window.CoC.views  = window.CoC.views  || {};
     return Number(def.base) || 0;
   }
 
+  // ── Ataque desarmado (J10) ───────────────────────────────────────────────
+  // Todo investigador pode lutar desarmado (Lutar (Briga), 1D3+DB, CoC 7e).
+  // Card virtual: não é gravado em c.weapons, não tem munição nem edição.
+  var UNARMED_ID = '__unarmed__';
+  var UNARMED_RE = /desarmad|soco|punho|briga/i;
+
+  function _unarmedSkill(c) {
+    var sk = (c && c.skills) || {};
+    var best = 'Lutar (Briga)', bestVal = -1;
+    Object.keys(sk).forEach(function(k) {
+      if (k !== 'Lutar' && !/^Lutar\s*\(\s*Briga\s*\)$/i.test(k)) return;
+      var v = Number(sk[k] && sk[k].value) || 0;
+      if (v > bestVal) { bestVal = v; best = k; }
+    });
+    return best;
+  }
+
+  function _unarmedWeapon(c) {
+    var weapons = (c && Array.isArray(c.weapons)) ? c.weapons : [];
+    for (var i = 0; i < weapons.length; i++) {
+      if (weapons[i] && UNARMED_RE.test(String(weapons[i].name || ''))) return null;
+    }
+    return { id: UNARMED_ID, name: 'Desarmado', icon: '👊', skill: _unarmedSkill(c),
+             damage: '1D3+DB', range: 'Toque', virtual: true,
+             note: 'Sempre disponível, não precisa cadastrar.' };
+  }
+
+  function _findWeapon(c, id) {
+    var weapons = (c && Array.isArray(c.weapons)) ? c.weapons : [];
+    for (var i = 0; i < weapons.length; i++) {
+      if (weapons[i] && weapons[i].id === id) return weapons[i];
+    }
+    return id === UNARMED_ID ? _unarmedWeapon(c) : null;
+  }
+
   // ── Render ─────────────────────────────────────────────────────────────────
   function render() {
     var list = $s('#weapons-list');
@@ -60,8 +95,9 @@ window.CoC.views  = window.CoC.views  || {};
     var c = _store ? _store.getState().character : null;
     if (!c) return;
     var weapons = Array.isArray(c.weapons) ? c.weapons : [];
+    var unarmed = _unarmedWeapon(c);
 
-    if (weapons.length === 0) {
+    if (weapons.length === 0 && !unarmed) {
       list.innerHTML = '<div style="grid-column: 1/-1;">'
         + window.CoC.ui.emptyState({
             icon: "espadas",
@@ -76,7 +112,7 @@ window.CoC.views  = window.CoC.views  || {};
     var escHtml = ui.escapeHtml || function(s) { return String(s).replace(/[&<>"']/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
     var mkEl    = ui.el || function(tag, attrs) { var e = document.createElement(tag); Object.keys(attrs||{}).forEach(function(k){ e.setAttribute(k, attrs[k]); }); return e; };
 
-    weapons.forEach(function(w) {
+    (unarmed ? [unarmed] : []).concat(weapons).forEach(function(w) {
       if (!w || typeof w !== 'object') return;
       var skillVal = _getSkillValue(c, w.skill);
       var card = mkEl('div', { class: 'weapon-card' + (w.magical ? ' magical' : ''), 'data-weapon-id': w.id || '' });
@@ -96,8 +132,9 @@ window.CoC.views  = window.CoC.views  || {};
           (w.ammoMax != null && Number(w.ammo) < Number(w.ammoMax)
             ? '<button data-weapon-reload="' + escHtml(w.id || '') + '" class="btn-ghost" title="Recarregar munição">🔄 Recarregar</button>'
             : '') +
+          (w.virtual ? '' :
           '<button data-weapon-edit="'   + escHtml(w.id || '') + '" class="btn-ghost btn-icon" title="Editar">✎</button>' +
-          '<button data-weapon-del="'    + escHtml(w.id || '') + '" class="btn-danger btn-icon" title="Remover">🗑️</button>' +
+          '<button data-weapon-del="'    + escHtml(w.id || '') + '" class="btn-danger btn-icon" title="Remover">🗑️</button>') +
         '</div>'
       );
       list.appendChild(card);
@@ -189,11 +226,7 @@ window.CoC.views  = window.CoC.views  || {};
   function _attack(weaponId) {
     var c = _store ? _store.getState().character : null;
     if (!c) return;
-    var weapons = Array.isArray(c.weapons) ? c.weapons : [];
-    var w = null;
-    for (var i = 0; i < weapons.length; i++) {
-      if (weapons[i].id === weaponId) { w = weapons[i]; break; }
-    }
+    var w = _findWeapon(c, weaponId);
     if (!w) return;
 
     var dice       = _dice || window.CoC.dice;

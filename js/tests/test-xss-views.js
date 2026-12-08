@@ -82,6 +82,20 @@
     const cardsHtml = list.children.map(function (c) { return c.innerHTML; }).join('');
     assert(cardsHtml.length > 0, 'arsenal renderizou o card da arma');
     assert(!hasRawPayload(cardsHtml), 'card da arma: tiros/rodada sai escapado');
+
+    group('Combate — ataque desarmado sempre disponível (J10)');
+    assert(list.children.length === 2, 'arsenal lista Desarmado + a arma cadastrada');
+    const first = list.children[0].innerHTML;
+    assert(/Desarmado/.test(first) && /1D3\+DB/.test(first), 'primeiro card é Desarmado 1D3+DB');
+    assert(/data-weapon-attack="__unarmed__"/.test(first), 'Desarmado tem botão Atacar');
+    assert(!/data-weapon-edit|data-weapon-del/.test(first), 'Desarmado não pode ser editado nem removido');
+    assert(evilChar.weapons.length === 1, 'Desarmado não é gravado em c.weapons');
+    evilChar.weapons.push({ id: 'w2', name: 'Soco inglês', damage: '1D3+DB', skill: 'Lutar (Briga)' });
+    list.children = [];   // o DOM falso não limpa filhos via innerHTML = ''
+    window.CoC.views.combat.render();
+    assert(list.children.length === 2 && !/__unarmed__/.test(list.children[0].innerHTML),
+      'arma de briga cadastrada pelo jogador substitui o card Desarmado');
+    evilChar.weapons.pop();
   } finally {
     global.document = savedDoc;
     window.CoC.store = savedStore;

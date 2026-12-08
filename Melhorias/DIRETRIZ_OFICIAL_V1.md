@@ -329,6 +329,19 @@ o proprietário aprovou os 3 primeiros passos, o caderno único e o pedido de te
   ao lado do Roll20, um só lugar para anotar.
 - *Próxima etapa:* demais itens da análise (J4–J11, G3–G8) aguardam priorização do proprietário.
 
+### 2026-12-08 — Sessão 10 (UX — segunda leva aprovada)
+
+- *Anterior:* Diário do Guardião fora do backup (só existia no aparelho); "Rolar teste" só
+  abria a busca; busca mostrava base errada; botão ○ de evolução com 250 px ao lado de um dado
+  de 56 px no celular; sem ataque desarmado no Combate.
+- *Atual:* Exportar/Importar do Guardião leva criaturas + Diário (`mergeJournalImport`, sem
+  duplicar); modo rolagem da busca (`globalSearch.open({roll:true})`, dificuldade e B/P);
+  linha de perícia no celular com dado grande e evolução 32 px; card virtual "Desarmado"
+  (Lutar (Briga), 1D3+DB) não gravado em `c.weapons`. SW v126 → v129.
+- *Impacto:* anotações do Guardião sobrevivem a troca de aparelho; 1 toque para rolar qualquer
+  teste; menos toques acidentais; briga sem cadastro.
+- *Próxima etapa:* J6–J9, G3–G8 aguardam priorização.
+
 ---
 
 ## §9. Critérios de sucesso (da diretriz)

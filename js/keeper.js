@@ -1307,7 +1307,13 @@
       try {
         const data = await store.importJSONFromFile(file);
         const summary = store.mergeCreatureLibrary(data);
-        toast(`Importado: ${summary.added} adicionado(s), ${summary.updated} atualizado(s)`, { type: "success" });
+        // Diário do Guardião (backup): entra sem sobrescrever tópicos existentes.
+        const kj = window.CoC.keeperJournal;
+        const jr = (data && Array.isArray(data.journal) && kj && kj.importTopics)
+          ? kj.importTopics(data.journal) : null;
+        const parts = [`${summary.added} criatura(s) adicionada(s), ${summary.updated} atualizada(s)`];
+        if (jr) parts.push(`${jr.added} tópico(s) do Diário` + (jr.skipped ? ` (${jr.skipped} já existiam)` : ""));
+        toast("Importado: " + parts.join(" · "), { type: "success", duration: 5000 });
         renderLibrary();
       } catch (err) {
         toast("Erro ao importar: " + (err?.message || "arquivo inválido"), { type: "error" });
@@ -1317,14 +1323,21 @@
 
     $("#btn-export").onclick = () => {
       const lib = store.listCreatures().map(meta => store.loadCreature(meta.id)).filter(Boolean);
-      if (lib.length === 0) { toast("Biblioteca vazia — nada para exportar", { type: "warn" }); return; }
+      // Backup do Guardião: biblioteca de criaturas + Diário (caderno único).
+      // Sem isto as anotações existiam só neste aparelho.
+      const kj = window.CoC.keeperJournal;
+      const journal = (kj && kj.getTopics) ? kj.getTopics() : [];
+      if (lib.length === 0 && journal.length === 0) { toast("Nada para exportar — biblioteca e Diário vazios", { type: "warn" }); return; }
       const payload = {
         schemaVersion: SCHEMA_VERSION,
         exportedAt: new Date().toISOString(),
-        creatures: lib
+        creatures: lib,
+        journal
       };
-      store.exportJSON(payload, `biblioteca-${new Date().toISOString().slice(0,10)}.json`);
-      toast(`${lib.length} criatura(s) exportada(s)`, { type: "success", duration: 4000 });
+      store.exportJSON(payload, `guardiao-backup-${new Date().toISOString().slice(0,10)}.json`);
+      const imgs = journal.reduce((n, t) => n + (Array.isArray(t.images) ? t.images.length : 0), 0);
+      toast(`${lib.length} criatura(s) e ${journal.length} tópico(s) do Diário exportados` +
+        (imgs ? ` · imagens do Diário ficam só neste aparelho` : ""), { type: "success", duration: 5000 });
     };
 
     $("#btn-print").onclick = () => window.print();

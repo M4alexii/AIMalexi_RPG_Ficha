@@ -2075,11 +2075,27 @@ body[data-difficulty="extreme"] .skill-frac-sep {
   .skills-list { grid-template-columns: 1fr; }
   .weapons-list { grid-template-columns: 1fr; }
 
+  /* J5: no celular o dado é o alvo principal (coluna da direita, 2 linhas de
+     altura) e a marca de evolução fica pequena ao lado do valor. Antes a marca
+     (○) ocupava ~250 px numa linha própria e o dado 56 px: toque errado marcava
+     evolução, e cada perícia tinha ~117 px de altura. */
   .skill-row {
     grid-template-columns: 1fr auto auto;
-    row-gap: 0.25rem;
+    grid-template-areas:
+      "name name roll"
+      "frac input roll";
+    column-gap: 0.4rem;
+    row-gap: 0.2rem;
   }
-  .skill-row .skill-frac { grid-column: 1 / -1; text-align: left; }
+  .skill-row .skill-name  { grid-area: name; }
+  .skill-row .skill-frac  { grid-area: frac; text-align: left; display: flex; align-items: center; gap: 0.5rem; }
+  .skill-row .skill-input { grid-area: input; }
+  .skill-row .skill-roll  { grid-area: roll; align-self: stretch; min-width: 52px; }
+  .skill-row .skill-mark  {
+    grid-area: frac; justify-self: end;
+    min-width: 32px; min-height: 32px; padding: 0 0.35rem; font-size: 0.85rem;
+  }
+  .skill-row .skill-enc-panel { grid-column: 1 / -1; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -3487,6 +3503,27 @@ body[data-ui-mode="player"] #finances-card {
   font-family: var(--font-mono); font-size: 0.65rem;
   color: var(--ink-dim);
   border-top: 1px solid var(--line, var(--ink-faded));
+}
+
+/* Modo "Rolar teste" (J4): título + dificuldade/bônus no topo; toque rola */
+.gs-title {
+  padding: 0.6rem 1rem 0.2rem;
+  font-family: var(--font-serif); font-size: 1.05rem; color: var(--brass-bright);
+}
+.gs-mods { display: grid; gap: 0.35rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--line, var(--ink-faded)); }
+.gs-mods-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.35rem; }
+.gs-mods button {
+  min-height: 40px; padding: 0.3rem 0.4rem;
+  font-family: var(--font-typewriter, var(--font-mono)); font-size: 0.72rem; letter-spacing: 0.04em;
+  background: var(--bg-card); color: var(--ink);
+  border: 1px solid var(--line, var(--ink-faded)); border-radius: var(--radius);
+  box-shadow: none; cursor: pointer;
+}
+.gs-mods button[aria-pressed="true"] { border-color: var(--brass); color: var(--brass-bright); background: var(--bg-card-hi); }
+.gs-roll .gs-item { min-height: 44px; }
+@media (max-width: 767px) {
+  .gs-overlay.gs-roll { padding-top: 4vh; }
+  .gs-roll .gs-results { max-height: 58vh; }
 }
 
 /* ── Favoritos de perícias (★) ─────────────────────────────────────────── */

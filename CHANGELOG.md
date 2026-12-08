@@ -5,6 +5,29 @@ Histórico resumido de mudanças relevantes do AIMalexi RPG Ficha.
 Para detalhes históricos de arquitetura e fases antigas, consulte também
 `Melhorias/DIRETRIZ_OFICIAL_V1.md`.
 
+## 2026-12-08 - Experiência do jogador e do Guardião, 2ª leva
+
+### Adicionado
+
+- **Diário no backup do Guardião:** Exportar gera `guardiao-backup-AAAA-MM-DD.json` com
+  criaturas + Diário; Importar junta tópicos sem duplicar (mesmo id ou título). Imagens do
+  Diário continuam só no aparelho. `keeper-notebook-merge.js` (`mergeJournalImport`),
+  `keeper-journal.js`, `keeper.js`. SW `v126`.
+- **J4 — "Rolar teste" rola de verdade:** abre a busca em modo rolagem (favoritas e perícias
+  com pontos primeiro, Sanidade, Sorte, características), com dificuldade e bônus/penalidade;
+  um toque rola. Também no menu do dado flutuante no celular. `global-search.js`. SW `v127`.
+- **J10 — Ataque desarmado:** card "Desarmado" (Lutar (Briga), 1D3+DB, Toque) sempre no
+  arsenal, sem editar/remover e sem gravar na ficha; some se houver arma de briga/soco
+  cadastrada. `js/views/combat.js`. SW `v129`.
+
+### Corrigido
+
+- **J11 — Base errada na busca:** perícias do catálogo mostravam base 0/errada
+  (DES/2, EDU). SW `v127`.
+- **J5 — Linha de perícia no celular:** o ○ de evolução ocupava ~250 px e era tocado sem
+  querer; agora o dado ocupa a coluna da direita (52×80 px) e a evolução é um botão de 32 px.
+  `css/investigator.css`. SW `v128`.
+
 ## 2026-12-07 - Experiência do jogador e do Guardião (PR 64)
 
 Itens aprovados pelo proprietário a partir da análise de UX (IDs J*/G*).

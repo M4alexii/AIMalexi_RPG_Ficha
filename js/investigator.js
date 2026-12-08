@@ -1089,6 +1089,16 @@
 
         // §17 — FAB inteligente: rolagens rápidas (Sorte e Sanidade diretos;
         // a dificuldade Normal/Difícil/Extremo vem do seletor abaixo).
+        // J4: atalho para rolar QUALQUER perícia (busca em modo rolagem).
+        wrap.appendChild(el("button", {
+          class: "btn-primary fab-roll-any",
+          style: { width: "100%", marginBottom: "0.5rem", minHeight: "44px" },
+          on: { click: () => {
+            if (state.logFab && state.logFab.close) state.logFab.close();
+            const gs = window.CoC.globalSearch;
+            if (gs && gs.open) gs.open({ roll: true });
+          } }
+        }, ["🎲 Rolar perícia ou teste…"]));
         const quick = el("div", { class: "fab-quick-rolls" });
         const mkQuick = (label, fn) => el("button", {
           class: "btn-primary btn-sm", on: { click: fn }
