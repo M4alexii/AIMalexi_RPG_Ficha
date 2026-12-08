@@ -3489,6 +3489,27 @@ body[data-ui-mode="player"] #finances-card {
   border-top: 1px solid var(--line, var(--ink-faded));
 }
 
+/* Modo "Rolar teste" (J4): título + dificuldade/bônus no topo; toque rola */
+.gs-title {
+  padding: 0.6rem 1rem 0.2rem;
+  font-family: var(--font-serif); font-size: 1.05rem; color: var(--brass-bright);
+}
+.gs-mods { display: grid; gap: 0.35rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--line, var(--ink-faded)); }
+.gs-mods-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.35rem; }
+.gs-mods button {
+  min-height: 40px; padding: 0.3rem 0.4rem;
+  font-family: var(--font-typewriter, var(--font-mono)); font-size: 0.72rem; letter-spacing: 0.04em;
+  background: var(--bg-card); color: var(--ink);
+  border: 1px solid var(--line, var(--ink-faded)); border-radius: var(--radius);
+  box-shadow: none; cursor: pointer;
+}
+.gs-mods button[aria-pressed="true"] { border-color: var(--brass); color: var(--brass-bright); background: var(--bg-card-hi); }
+.gs-roll .gs-item { min-height: 44px; }
+@media (max-width: 767px) {
+  .gs-overlay.gs-roll { padding-top: 4vh; }
+  .gs-roll .gs-results { max-height: 58vh; }
+}
+
 /* ── Favoritos de perícias (★) ─────────────────────────────────────────── */
 .skill-fav {
   padding: 0 0.25rem;

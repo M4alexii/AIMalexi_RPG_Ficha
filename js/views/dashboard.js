@@ -227,12 +227,13 @@ window.CoC.views = window.CoC.views || {};
         _renderAppBar(c);
       }
     });
-    // Botão "Rolar teste" na app-bar abre a busca global (permite rolar perícias)
+    // Botão "Rolar teste": abre a busca em modo rolagem — escolher a perícia
+    // já rola (com dificuldade/bônus no topo). Antes só navegava até a lista.
     var rollBtn = document.getElementById('iab-roll');
     if (rollBtn) {
       rollBtn.addEventListener('click', function () {
-        var gsBtn = document.getElementById('btn-global-search');
-        if (gsBtn) gsBtn.click();
+        var gs = window.CoC && window.CoC.globalSearch;
+        if (gs && gs.open) gs.open({ roll: true });
       });
     }
     // Botões do welcome state delegam para os controles do toolbar
